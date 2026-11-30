@@ -4,6 +4,7 @@
  * offener Anmeldung.
  *
  * @var list<array{participation: \Plugin\Training\Models\Participation, percent: ?int}> $mine
+ * @var array{course: \Plugin\Training\Models\Course, unit: \Plugin\Training\Models\Unit, resume: ?string, percent: int}|null $continue
  * @var list<array{course: \Plugin\Training\Models\Course, missing: list<string>, closed: bool}> $open
  * @var bool $linked
  * @var bool $canTeach
@@ -16,7 +17,10 @@ $layout     = 'admin';
 $bodyId     = 'training';
 $SITE_TITLE = 'Ausbildung';
 $base       = defined('BASE_PATH') ? (string) BASE_PATH : '/';
+ob_start();
 ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('plugins/training/assets/css/training.css')) ?>">
+<?php $layoutHead = ob_get_clean(); ?>
     <div class="container-full relative" id="mainpageContainer">
         <div class="twplus-page">
             <div class="page-header twplus-page-header mb-4">
@@ -39,6 +43,19 @@ $base       = defined('BASE_PATH') ? (string) BASE_PATH : '/';
                 <div class="ignis-card mb-4"><div class="ignis-card__body">
                     <p class="m-0">Dein Konto ist mit keinem Mitarbeiter verknüpft. Anmelden und lernen geht erst, wenn die Personalverwaltung die Verknüpfung setzt.</p>
                 </div></div>
+            <?php endif; ?>
+
+            <?php if ($continue !== null): ?>
+                <div class="ignis-card mb-6">
+                    <div class="ignis-card__body tr-resume">
+                        <div class="tr-resume__text">
+                            <p class="ignis-detail__muted m-0"><?= htmlspecialchars($continue['course']->title) ?> · <?= (int) $continue['percent'] ?> %</p>
+                            <h2 class="tr-resume__title"><?= htmlspecialchars($continue['resume'] ?? $continue['unit']->title) ?></h2>
+                            <div class="ignis-progress ignis-progress--sm" role="progressbar" aria-valuenow="<?= (int) $continue['percent'] ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><div class="ignis-progress__bar" style="width: <?= (int) $continue['percent'] ?>%"></div></div>
+                        </div>
+                        <a href="<?= $base ?>training/courses/<?= (int) $continue['course']->id ?>/units/<?= (int) $continue['unit']->id ?>" class="ignis-btn ignis-btn--primary"><i class="fa-solid fa-play" aria-hidden="true"></i> Weitermachen</a>
+                    </div>
+                </div>
             <?php endif; ?>
 
             <h2 class="ignis-card__title mb-2">Meine Lehrgänge</h2>

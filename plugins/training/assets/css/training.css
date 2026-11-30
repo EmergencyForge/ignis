@@ -25,6 +25,11 @@ a.tr-unit:hover { background: var(--fill-1); }
 
 .tr-resume { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .tr-resume__text { flex: 1; min-width: 220px; }
+.tr-resume__title { margin: 2px 0 8px; font-size: 17px; font-weight: 600; }
+.tr-factbar { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 12px 0 0; }
+.tr-factbar div { display: grid; gap: 2px; }
+.tr-factbar dt { color: var(--tertiary-text); font-size: 12px; }
+.tr-factbar dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 .tr-outline a { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-2); color: var(--content-text); text-decoration: none; font-size: var(--fs-sm); }
 .tr-outline a:hover { background: var(--fill-1); }
