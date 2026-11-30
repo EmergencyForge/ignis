@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "74d1f2a02d8ab9ea9d332269b3509d78",
+    "content-hash": "e9dd289b65ecd7f38368d4e379ea8370",
     "packages": [
         {
             "name": "brick/math",
@@ -976,11 +976,11 @@
         },
         {
             "name": "emergencyforge/editor-php",
-            "version": "0.14.0",
+            "version": "0.15.1",
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/editor/php",
-                "reference": "1b7a3c042589f4f6057adc49f361eae82b11b5a9"
+                "reference": "df803a6ae299a5352a5dd28762a076fe3383bef8"
             },
             "require": {
                 "php": ">=8.3",
@@ -1268,7 +1268,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/theme",
-                "reference": "96f7dcdab504995b0f2bd5a766c31d07cc1341b4"
+                "reference": "02b6a5dd0394fa3eec4f997cd37070c5ce1ba08b"
             },
             "require": {
                 "php": ">=8.3",
@@ -1339,11 +1339,11 @@
         },
         {
             "name": "emergencyforge/ui-php",
-            "version": "1.14.0",
+            "version": "1.15.0",
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/ui/php",
-                "reference": "5c0368a48eb5802dd448503fbe5da2b2b34b4a08"
+                "reference": "20db52e4ffe9f3a7f58fe54b3fe145f3bfc0ca6c"
             },
             "require": {
                 "php": ">=8.3"
