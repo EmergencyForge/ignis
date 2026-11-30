@@ -203,6 +203,13 @@ $mitarbeiterCommentAuth = [new AuthMiddleware(), new PolicyMiddleware('personnel
 
 $router->get('/personnel/list',     [PersonnelController::class, 'index'], $mitarbeiterListAuth);
 
+// Aktionsleiste der Liste: Export braucht nur das Listenrecht, Dienstgrad
+// und Archiv dasselbe Recht wie die Akte (personnel.update).
+$mitarbeiterUpdateAuth = [new AuthMiddleware(), new PolicyMiddleware('personnel.update')];
+$router->post('/personnel/bulk/export',  [PersonnelController::class, 'bulkExport'],  $mitarbeiterListAuth);
+$router->post('/personnel/bulk/rank',    [PersonnelController::class, 'bulkRank'],    $mitarbeiterUpdateAuth);
+$router->post('/personnel/bulk/archive', [PersonnelController::class, 'bulkArchive'], $mitarbeiterUpdateAuth);
+
 $router->get('/personnel/profile',     [PersonnelController::class, 'show'], $mitarbeiterViewAuth);
 
 // Profile POST-Dispatcher anhand $_POST['new']

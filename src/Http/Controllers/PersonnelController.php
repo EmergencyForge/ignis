@@ -13,6 +13,7 @@ use App\Http\Requests\Mitarbeiter\CreateMitarbeiterRequest;
 use App\Http\Requests\Mitarbeiter\UpdateMitarbeiterRequest;
 use App\Http\Requests\Personnel\AddNoteRequest;
 use App\Http\Requests\Personnel\DeleteDocumentRequest;
+use App\Http\Requests\Personnel\PersonnelSelectionRequest;
 use App\Http\Requests\Personnel\UpdateFachdiensteRequest;
 use App\Models\AmbSkill;
 use App\Models\FdSkill;
@@ -145,6 +146,102 @@ class PersonnelController extends Controller
                 'Content-Disposition' => 'attachment; filename="mitarbeiter_export_' . date('Y-m-d') . '.csv"',
             ],
         );
+    }
+
+    /**
+     * POST /personnel/bulk/export: die angehakten Zeilen als CSV, gleiche
+     * Spalten wie der Export der ganzen Liste.
+     */
+    public function bulkExport(): Response
+    {
+        $ids = $this->selection()['ids'];
+        /** @var \Illuminate\Support\Collection<int, Personnel> $rows */
+        $rows = Personnel::query()
+            ->with(['dienstgradModel', 'rdQualiModel', 'fwQualiModel'])
+            ->whereIn('id', $ids)
+            ->orderBy('einstdatum')
+            ->get();
+
+        return $this->exportCsv($rows);
+    }
+
+    /**
+     * POST /personnel/bulk/rank: setzt den Dienstgrad der angehakten
+     * Mitarbeiter, mit demselben Log-Eintrag wie die Akte (update()).
+     */
+    public function bulkRank(): void
+    {
+        $selection = $this->selection();
+        $rank = Rank::query()->where('archive', 0)->find($selection['dienstgrad']);
+        if ($rank === null) {
+            Flash::error('Unbekannter Dienstgrad.');
+            $this->backToList();
+        }
+
+        $count = $this->applyRank($selection['ids'], $rank);
+        Flash::success($count === 1 ? "Dienstgrad auf „{$rank->name}\" gesetzt." : "{$count} Mitarbeitende auf „{$rank->name}\" gesetzt.");
+        $this->backToList();
+    }
+
+    /**
+     * POST /personnel/bulk/archive: archivieren heißt in ignis, den
+     * Archiv-Dienstgrad zu setzen (siehe index()). Gibt es mehrere, gilt
+     * der mit der kleinsten Priorität.
+     */
+    public function bulkArchive(): void
+    {
+        $ids = $this->selection()['ids'];
+        $rank = Rank::query()->where('archive', 1)->orderBy('priority')->first();
+        if ($rank === null) {
+            Flash::error('Es gibt keinen Archiv-Dienstgrad. Lege unter Einstellungen > Dienstgrade einen an.');
+            $this->backToList();
+        }
+
+        $count = $this->applyRank($ids, $rank);
+        Flash::success($count === 1 ? 'Mitarbeiter archiviert.' : "{$count} Mitarbeitende archiviert.");
+        $this->backToList();
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return int Anzahl der gefundenen Mitarbeiter
+     */
+    private function applyRank(array $ids, Rank $rank): int
+    {
+        /** @var list<Personnel> $people */
+        $people = Personnel::query()->whereIn('id', $ids)->get()->all();
+        if ($people === []) {
+            Flash::error('Niemand ausgewählt.');
+            $this->backToList();
+        }
+
+        $edituser   = (new UserHelper())->getCurrentUserFullnameForAction();
+        $logManager = new PersonalLogManager();
+        $rankNames  = Rank::query()->pluck('name', 'id');
+        foreach ($people as $person) {
+            if ((int) $person->dienstgrad === (int) $rank->id) {
+                continue;
+            }
+            $logManager->logRankChange((int) $person->id, (string) ($rankNames[$person->dienstgrad] ?? '?'), (string) $rank->name, $edituser);
+            $person->dienstgrad = (int) $rank->id;
+            $person->save();
+            app(\App\Events\EventDispatcher::class)->fire(new \App\Events\PersonnelSaved((int) $person->id));
+        }
+
+        return count($people);
+    }
+
+    /**
+     * @return array{ids: list<int>, dienstgrad: int}
+     */
+    private function selection(): array
+    {
+        try {
+            return PersonnelSelectionRequest::validate($_POST);
+        } catch (ValidationException $e) {
+            Flash::error($e->firstError() ?? 'Ungültige Eingabe.');
+            $this->backToList();
+        }
     }
 
     /**
@@ -878,6 +975,16 @@ class PersonnelController extends Controller
     // -----------------------------------------------------------------------
     //  Mitarbeiter-spezifische Helpers
     // -----------------------------------------------------------------------
+
+    /**
+     * Zurück zur Mitarbeiterliste mit Filtern und Seite, von der die
+     * Aktionsleiste kam. Nur die Query des Referers, nie seine Adresse.
+     */
+    private function backToList(): never
+    {
+        $query = parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_QUERY);
+        $this->redirect('personnel/list' . (is_string($query) && $query !== '' ? '?' . $query : ''));
+    }
 
     /**
      * Redirect zum HTTP-Referer (wo der Klick herkam) oder Fallback zur
