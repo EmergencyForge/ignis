@@ -454,8 +454,7 @@ const Dialog = window.Dialog;
                     label: 'Token regenerieren',
                     variant: 'ghost',
                     onClick: (d) => {
-                        if (!confirm('Aktuelle Subscribe-URL wird ungültig. Fortfahren?')) return;
-                        fetch(CFG.subscribeRotateUrl, { method: 'POST', credentials: 'same-origin' })
+                        Dialog.confirm('Die bisherige Abo-Adresse funktioniert danach nicht mehr. Wer sie eingetragen hat, muss die neue übernehmen.', { title: 'Token neu erzeugen?', confirmText: 'Neu erzeugen' }).then((ok) => ok && fetch(CFG.subscribeRotateUrl, { method: 'POST', credentials: 'same-origin' })
                             .then((r) => r.json())
                             .then((res) => {
                                 if (res.success && res.url) {
@@ -464,7 +463,7 @@ const Dialog = window.Dialog;
                                     if (inp) inp.value = res.url;
                                     if (window.showToast) window.showToast('Token regeneriert', 'success');
                                 }
-                            });
+                            }));
                     },
                 },
                 { label: 'Schließen', variant: 'ghost', onClick: (d) => d.close(null) },

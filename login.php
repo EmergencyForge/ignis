@@ -24,6 +24,9 @@ if (isset($_GET['redirect']) && $_GET['redirect'] === 'enotf' && class_exists(\P
 $centralLogin = \App\Auth\FabricaClient::enabled();
 $registrationMode = defined('REGISTRATION_MODE') ? REGISTRATION_MODE : 'open';
 $error = \App\Session\SessionManager::pullRegistrationError();
+$errorTitle = ($_GET['tablet'] ?? '') === 'failed' ? 'Tablet-Anmeldung fehlgeschlagen' : 'Anmeldung fehlgeschlagen';
+// Fehler aus dem Code-Formular klappen es wieder auf, damit der Code neu eingegeben werden kann.
+$codeOpen = false;
 // Discord and Sync forbid framing: in the ef_bridge tablet their button only led to a black frame.
 $inGame = \App\Http\FiveMSupport::isCitizenFx();
 
@@ -31,7 +34,7 @@ $inGame = \App\Http\FiveMSupport::isCitizenFx();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['registration_code'])) {
     if ($registrationMode === 'closed') {
         \App\Session\SessionManager::clearRegistrationCode();
-        \App\Session\SessionManager::setRegistrationError('Registrierung ist derzeit geschlossen. Bestehende Benutzer können sich weiterhin anmelden.');
+        \App\Session\SessionManager::setRegistrationError('Die Registrierung ist gerade geschlossen. Wer schon ein Konto hat, meldet sich wie gewohnt an.');
         return Response::redirect(BASE_PATH . 'login');
     }
     $code = trim($_POST['registration_code']);
@@ -46,14 +49,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['registration_code']))
         if ($codeRecord) {
             // Ablaufdatum prüfen
             if ($codeRecord->expires_at !== null && $codeRecord->expires_at->isPast()) {
-                $error = 'Dieser Einladungscode ist abgelaufen.';
+                $errorTitle = 'Einladung abgelaufen';
+                $error = 'Dieser Code gilt nicht mehr. Bitte um eine neue Einladung.';
+                $codeOpen = true;
             } else {
                 \App\Session\SessionManager::setRegistrationCode($code);
                 // Redirect to Discord auth
                 return Response::redirect(BASE_PATH . ($centralLogin ? 'auth/fabrica' : 'auth/discord'));
             }
         } else {
-            $error = 'Ungültiger oder bereits verwendeter Einladungscode.';
+            $errorTitle = 'Code nicht gefunden';
+            $error = 'Den Code gibt es nicht oder er wurde schon benutzt. Prüfe die Schreibweise.';
+            $codeOpen = true;
         }
     }
 }
@@ -85,42 +92,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['registration_code']))
                         <p class="twplus-login__lead">Melde dich an, um in <?= htmlspecialchars((string) SERVER_CITY) ?> weiterzuarbeiten.</p>
                     <?php endif; ?>
 
-                    <?php
-                    if ($error) {
-                        echo '<div class="ignis-alert ignis-alert--danger mb-4" role="alert">';
-                        echo '<i class="fa-solid fa-exclamation-triangle ignis-alert__icon"></i><div class="ignis-alert__body"><strong>Einladung konnte nicht bestätigt werden</strong><br>' . htmlspecialchars($error) . '</div>';
-                        echo '</div>';
-                    }
+                    <?php if ($error): ?>
+                        <div class="ignis-alert ignis-alert--danger mb-4" role="alert">
+                            <i class="fa-solid fa-exclamation-triangle ignis-alert__icon" aria-hidden="true"></i>
+                            <div class="ignis-alert__body"><strong><?= htmlspecialchars($errorTitle) ?></strong><br><?= htmlspecialchars($error) ?></div>
+                        </div>
+                    <?php endif; ?>
 
-                    // Normal login view
-                    // No registration in the game: the code form ends at Discord or Sync as well.
-                    if (!$inGame && $registrationMode === 'closed' && !$error) {
-                        echo '<div class="ignis-alert ignis-alert--warn mb-4" role="alert">';
-                        echo '<i class="fa-solid fa-lock ignis-alert__icon"></i><div class="ignis-alert__body">Registrierung für neue Benutzer ist derzeit geschlossen.</div>';
-                        echo '</div>';
-                    } elseif (!$inGame && $registrationMode === 'code') {
-                        if (!$error) {
-                            echo '<div class="ignis-alert ignis-alert--info mb-4" role="alert">';
-                            echo '<i class="fa-solid fa-ticket ignis-alert__icon"></i><div class="ignis-alert__body"><strong>Einladung erforderlich</strong><br>Neue Benutzer benötigen einen Registrierungscode.</div>';
-                            echo '</div>';
-                        }
-
-                        // Optional code input field
-                        echo '<form method="POST" class="mb-4">';
-                        echo csrf_field();
-                        echo '<div class="relative mb-3">';
-                        echo '<label class="ignis-field__label" for="registration_code">Registrierungscode</label>';
-                        echo '<input type="text" class="ignis-input" id="registration_code" name="registration_code" placeholder="Code aus der Einladung" autocomplete="one-time-code">';
-                        echo '</div>';
-                        echo '<button type="submit" class="ignis-btn ignis-btn--secondary block w-full">Mit Code registrieren</button>';
-                        echo '</form>';
-                        echo '<div class="mb-3 text-center"><small class="text-tertiary-text">oder</small></div>';
-                    }
-                    ?>
-
+                    <?php // Im Spiel gibt es keine Registrierung: auch das Code-Formular endet bei Discord oder Sync. ?>
                     <?php if (!$inGame): ?>
                     <div class="twplus-login__actions">
                         <a href="<?= BASE_PATH ?><?= $centralLogin ? 'auth/fabrica' : 'auth/discord' ?>" class="ignis-btn ignis-btn--primary ignis-btn--lg block w-full"><?php if ($centralLogin): ?><span aria-hidden="true" style="display:inline-flex;align-self:center;flex-shrink:0;"><?= str_replace('<svg ', '<svg width="28" height="16" ', (string) file_get_contents(__DIR__ . '/assets/img/ef-mark.svg')) ?></span><?php else: ?><i class="fa-brands fa-discord" aria-hidden="true"></i><?php endif; ?> Mit <?= $centralLogin ? 'Sync' : 'Discord' ?> anmelden</a>
+                        <?php if ($registrationMode === 'closed' && !$error): ?>
+                            <p class="mt-3 text-center text-xs text-secondary-text"><i class="fa-solid fa-lock" aria-hidden="true"></i> Neue Konten sind gerade nicht möglich.</p>
+                        <?php elseif ($registrationMode === 'code'): ?>
+                            <details class="mt-3"<?= $codeOpen ? ' open' : '' ?>>
+                                <summary class="ignis-btn ignis-btn--ghost block w-full"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Neu hier? Einladungscode eingeben</summary>
+                                <form method="POST" class="mt-3">
+                                    <?= csrf_field() ?>
+                                    <div class="relative mb-3">
+                                        <label class="ignis-field__label" for="registration_code">Einladungscode</label>
+                                        <input type="text" class="ignis-input" id="registration_code" name="registration_code" placeholder="Code aus der Einladung" autocomplete="one-time-code" required<?= $codeOpen ? ' autofocus' : '' ?>>
+                                    </div>
+                                    <button type="submit" class="ignis-btn ignis-btn--secondary block w-full">Mit Code registrieren</button>
+                                </form>
+                            </details>
+                        <?php endif; ?>
                     </div>
                     <?php endif; ?>
                 </div>

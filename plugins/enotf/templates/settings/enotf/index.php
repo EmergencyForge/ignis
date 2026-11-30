@@ -236,7 +236,7 @@ use App\Helpers\Flash;
             if (deleteBtn) {
                 deleteBtn.addEventListener('click', function() {
                     const id = document.getElementById('quicklink-id').value;
-                    if (confirm('Möchten Sie diesen Link wirklich löschen?')) {
+                    (window.Dialog ? window.Dialog.confirm('Der Link verschwindet aus dem eNOTF.', { title: 'Link löschen?', confirmText: 'Löschen', danger: true }) : Promise.resolve(window.confirm('Möchten Sie diesen Link wirklich löschen?'))).then((ok) => { if (!ok) return;
                         // POST mit CSRF-Token: die Route nimmt nur POST an.
                         const form = document.createElement('form');
                         form.method = 'POST';
@@ -249,7 +249,7 @@ use App\Helpers\Flash;
                         form.appendChild(idField);
                         document.body.appendChild(form);
                         form.submit();
-                    }
+                    });
                 });
             }
         </script>
