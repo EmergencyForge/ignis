@@ -184,7 +184,7 @@ $rankBadgeUrl = rank_badge_url($dginfo['badge'] ?? null);
                                         </details>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="flex-1 text-right px-3" style="color:var(--tag-color)">Akten-ID: <?= (int) $row['id'] ?></div>
+                                    <div class="flex-1 text-right px-3" style="color:var(--tag-color)">Akten-ID: <?= (int) $row['id'] ?> <?= ignis_copy_button((string) (int) $row['id'], 'Akten-ID') ?></div>
                                 </div>
 
                                 <?php
@@ -255,28 +255,47 @@ $rankBadgeUrl = rank_badge_url($dginfo['badge'] ?? null);
                                                 <td class="inline-edit-cell" data-field="geschlecht" data-type="select" data-options='{"0":"Männlich","1":"Weiblich","2":"Divers"}' data-raw="<?= (int) $row['geschlecht'] ?>"><?= htmlspecialchars($geschlechtLabel) ?></td>
                                             </tr>
                                             <?php endif; ?>
-                                            <?php if (defined('CHAR_ID') && CHAR_ID): ?>
+                                            <?php
+                                            // Wer nicht bearbeiten darf, sieht nur befüllte Felder. Bearbeiter
+                                            // brauchen die leeren Zeilen, um sie inline zu füllen.
+                                            $charId    = (string) ($row['charakterid'] ?? '');
+                                            $discordId = (string) ($row['discordtag'] ?? '');
+                                            $phone     = (string) ($row['telefonnr'] ?? '');
+                                            $serviceNo = (string) ($row['dienstnr'] ?? '');
+                                            $position  = (string) ($row['zusatz'] ?? '');
+                                            $emptyCell = '<span class="text-tertiary-text">-</span>';
+                                            ?>
+                                            <?php if (defined('CHAR_ID') && CHAR_ID && ($canEdit || $charId !== '')): ?>
                                                 <tr>
                                                     <td class="font-bold">Charakter-ID</td>
-                                                    <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="charakterid" data-type="text"' : '' ?>><?= htmlspecialchars($row['charakterid'] ?? '') ?: '<span class="text-tertiary-text">-</span>' ?></td>
+                                                    <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="charakterid" data-type="text"' : '' ?>><?= $charId !== '' ? htmlspecialchars($charId) : $emptyCell ?></td>
+                                                    <td class="w-8"><?= ignis_copy_button($charId, 'Charakter-ID') ?></td>
                                                 </tr>
                                             <?php endif; ?>
+                                            <?php if ($canEdit || $discordId !== ''): ?>
                                             <tr>
                                                 <td class="font-bold">Discord-ID</td>
-                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="discordtag" data-type="text"' : '' ?>><?= htmlspecialchars($row['discordtag'] ?? '') ?: '<span class="text-tertiary-text">-</span>' ?></td>
+                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="discordtag" data-type="text"' : '' ?>><?= $discordId !== '' ? htmlspecialchars($discordId) : $emptyCell ?></td>
+                                                <td class="w-8"><?= ignis_copy_button($discordId, 'Discord-ID') ?></td>
                                             </tr>
+                                            <?php endif; ?>
+                                            <?php if ($canEdit || $phone !== ''): ?>
                                             <tr>
                                                 <td class="font-bold">Telefonnummer</td>
-                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="telefonnr" data-type="text"' : '' ?>><?= htmlspecialchars($row['telefonnr'] ?? '') ?: '<span class="text-tertiary-text">-</span>' ?></td>
+                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="telefonnr" data-type="text"' : '' ?>><?= $phone !== '' ? htmlspecialchars($phone) : $emptyCell ?></td>
                                             </tr>
+                                            <?php endif; ?>
                                             <tr>
                                                 <td class="font-bold">Dienstnummer</td>
-                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="dienstnr" data-type="text"' : '' ?>><?= htmlspecialchars($row['dienstnr'] ?? '') ?></td>
+                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="dienstnr" data-type="text"' : '' ?>><?= htmlspecialchars($serviceNo) ?></td>
+                                                <td class="w-8"><?= ignis_copy_button($serviceNo, 'Dienstnummer') ?></td>
                                             </tr>
+                                            <?php if ($canEdit || $position !== ''): ?>
                                             <tr>
                                                 <td class="font-bold">Position</td>
-                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="zusatzqual" data-type="text"' : '' ?>><?= htmlspecialchars($row['zusatz'] ?? '') ?: '<span class="text-tertiary-text">-</span>' ?></td>
+                                                <td class="<?= $canEdit ? 'inline-edit-cell' : '' ?>" <?= $canEdit ? 'data-field="zusatzqual" data-type="text"' : '' ?>><?= $position !== '' ? htmlspecialchars($position) : $emptyCell ?></td>
                                             </tr>
+                                            <?php endif; ?>
                                             <tr>
                                                 <td class="font-bold">Einstellungsdatum</td>
                                                 <td><?= htmlspecialchars($einstellungsdatum) ?></td>
@@ -292,11 +311,20 @@ $rankBadgeUrl = rank_badge_url($dginfo['badge'] ?? null);
                         </div>
                         <div>
                             <div class="p-3 shadow-sm border ma-comments mb-3 ignis-card">
+                                <?php
+                                // Erst rendern, dann die Überschrift: die Anzahl kennt nur das Partial.
+                                ob_start();
+                                try {
+                                    include __DIR__ . '/../../assets/components/profiles/comments/main.php';
+                                } finally {
+                                    $commentsHtml = (string) ob_get_clean();
+                                }
+                                ?>
                                 <div class="comment-settings mb-3">
-                                    <h4>Kommentare/Notizen</h4>
+                                    <h4>Kommentare/Notizen<?php if ($totalComments > 0): ?> <span class="ignis-chip ignis-chip--count"><?= (int) $totalComments ?></span><?php endif; ?></h4>
                                 </div>
                                 <div class="comment-container">
-                                    <?php include __DIR__ . '/../../assets/components/profiles/comments/main.php' ?>
+                                    <?= $commentsHtml ?>
                                 </div>
                             </div>
                             <div class="p-3 shadow-sm border ma-logs ignis-card">
@@ -311,8 +339,17 @@ $rankBadgeUrl = rank_badge_url($dginfo['badge'] ?? null);
                             </div>
                         </div>
                         <div class="p-3 shadow-sm border ma-documents ignis-card lg:col-span-2">
-                            <h4>Dokumente</h4>
-                            <?php include __DIR__ . '/../../assets/components/profiles/documents/main.php' ?>
+                            <?php
+                            ob_start();
+                            try {
+                                include __DIR__ . '/../../assets/components/profiles/documents/main.php';
+                            } finally {
+                                $documentsHtml = (string) ob_get_clean();
+                            }
+                            $activeDocuments = count(array_filter($dokuresult, static fn (array $doc): bool => empty($doc['is_archived'])));
+                            ?>
+                            <h4>Dokumente<?php if ($activeDocuments > 0): ?> <span class="ignis-chip ignis-chip--count"><?= $activeDocuments ?></span><?php endif; ?></h4>
+                            <?= $documentsHtml ?>
                             <?php include __DIR__ . '/../../assets/components/profiles/documents/editor.php' ?>
                         </div>
                         <?php foreach ($pluginCards as $pluginCard): ?>
