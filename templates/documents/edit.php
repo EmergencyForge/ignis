@@ -80,7 +80,7 @@ $layoutHead = '<link rel="stylesheet" href="' . asset('assets/dist/editor.css') 
                 <span class="ignis-breadcrumb__item"><a href="<?= BASE_PATH ?>index">Dashboard</a></span>
                 <?php if ($document->mitarbeiter !== null): ?>
                     <span class="ignis-breadcrumb__item">
-                        <a href="<?= BASE_PATH ?>personnel/profile?id=<?= (int) $document->mitarbeiter_id ?>">
+                        <a href="<?= BASE_PATH ?>personnel/profile?id=<?= (int) $document->mitarbeiter_id ?>" data-mitarbeiter-card="<?= (int) $document->mitarbeiter_id ?>">
                             <?= htmlspecialchars($document->mitarbeiter->fullname) ?>
                         </a>
                     </span>

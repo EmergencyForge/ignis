@@ -99,7 +99,7 @@ $bodyId = 'benutzer';
                                 <input type="hidden" name="action" value="unlink">
                                 <input type="hidden" name="id" value="<?= (int) $target->id ?>">
                                 <span>Verknüpft mit</span>
-                                <a href="<?= BASE_PATH ?>personnel/profile?id=<?= (int) $linkedPersonnel->id ?>" class="ignis-chip ignis-chip--primary" style="text-decoration:none"><?= htmlspecialchars($linkedPersonnel->fullname) ?> (<?= htmlspecialchars((string) $linkedPersonnel->dienstnr) ?>)</a>
+                                <a href="<?= BASE_PATH ?>personnel/profile?id=<?= (int) $linkedPersonnel->id ?>" data-mitarbeiter-card="<?= (int) $linkedPersonnel->id ?>" class="ignis-chip ignis-chip--primary" style="text-decoration:none"><?= htmlspecialchars($linkedPersonnel->fullname) ?> (<?= htmlspecialchars((string) $linkedPersonnel->dienstnr) ?>)</a>
                                 <button type="submit" class="ignis-btn ignis-btn--secondary ignis-btn--sm"><i class="fa-solid fa-link-slash mr-1" aria-hidden="true"></i>Verknüpfung lösen</button>
                             </form>
                         <?php elseif (count($personnelCandidates) > 0): ?>

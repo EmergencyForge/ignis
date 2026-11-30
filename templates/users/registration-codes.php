@@ -94,7 +94,7 @@ $bodyId = 'benutzer';
                                         </td>
                                         <td>
                                             <?php if ($code->mitarbeiter !== null): ?>
-                                                <a href="<?= BASE_PATH ?>personnel/profile?id=<?= (int) $code->mitarbeiter->id ?>"><?= htmlspecialchars($code->mitarbeiter->fullname) ?></a>
+                                                <a href="<?= BASE_PATH ?>personnel/profile?id=<?= (int) $code->mitarbeiter->id ?>" data-mitarbeiter-card="<?= (int) $code->mitarbeiter->id ?>"><?= htmlspecialchars($code->mitarbeiter->fullname) ?></a>
                                             <?php else: ?>
                                                 -
                                             <?php endif; ?>
