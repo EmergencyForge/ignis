@@ -448,6 +448,8 @@ $router->get('/settings/vehicles/vehicles/{id:\d+}/edit',    [\App\Http\Controll
 $router->get('/settings/vehicles/vehicles/{id:\d+}',         [\App\Http\Controllers\Settings\FahrzeugeController::class, 'show'],    $settingsAuth);
 $router->post('/settings/vehicles/vehicles/status',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'bulkStatus'], [new AuthMiddleware()]);
 $router->post('/settings/vehicles/vehicles/emd-status', [\App\Http\Controllers\Settings\FahrzeugeController::class, 'bulkEmdStatus'], [new AuthMiddleware()]);
+$router->post('/settings/vehicles/vehicles/readiness',  [\App\Http\Controllers\Settings\FahrzeugeController::class, 'bulkReadiness'], [new AuthMiddleware()]);
+$router->post('/settings/vehicles/vehicles/{id:\d+}/readiness', [\App\Http\Controllers\Settings\FahrzeugeController::class, 'readiness'], [new AuthMiddleware()]);
 $router->post('/settings/vehicles/vehicles/delete',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'destroy'],    [new AuthMiddleware()]);
 $router->get('/settings/vehicles/vehload/index',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'beladelistenIndex'], $settingsAuth);
 $router->get('/settings/vehicles/defects/index',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'defekteIndex'], $settingsAuth);

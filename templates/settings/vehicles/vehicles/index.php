@@ -13,6 +13,7 @@
  * @var \Illuminate\Support\Collection<int, array<string,mixed>> $vehicles  Zeilen der aktuellen Seite
  * @var \App\Support\ListQuery                                    $list
  * @var array<int|string,int>                                     $counts    Fahrzeuge je Aktiv-Wert für die Segmente, '' sind alle
+ * @var array<string,int>                                         $readiness Fahrzeuge je Einsatzbereitschaft (Vehicle::READINESS), ohne deren Filter gezählt
  */
 
 use App\Auth\Permissions;
@@ -80,6 +81,14 @@ $SITE_TITLE = 'Fahrzeuge';
                         </nav>
                     </form>
 
+                    <?php // Bereitschaft setzt man nur von Hand (Zelle oder Aktionsleiste), ein Klick aufs Segment filtert. ?>
+                    <nav class="ignis-segmented mb-3" aria-label="Einsatzbereitschaft">
+                        <?php foreach (Vehicle::READINESS as $readyKey => [$readyLabel, $readyTone]): ?>
+                            <?php $readyCurrent = $list->filter('readiness') === $readyKey; ?>
+                            <a href="<?= htmlspecialchars($list->url($pgPath, ['readiness' => $readyCurrent ? null : $readyKey, 'page' => null])) ?>"<?= $readyCurrent ? ' class="is-active" aria-current="true"' : '' ?>><span class="ignis-chip ignis-chip--dot ignis-chip--<?= $readyTone ?>"><?= $readyLabel ?></span> <span class="ignis-segmented__count"><?= (int) ($readiness[$readyKey] ?? 0) ?></span></a>
+                        <?php endforeach; ?>
+                    </nav>
+
                     <?php // Arbeitsbereich: Liste links, Vorschau rechts, Aktionsleiste über
                           // der Liste, sobald Zeilen angehakt sind. Kästchen und Leiste nur
                           // mit vehicle.manage, weil beide Sammelaktionen dieses Recht brauchen. ?>
@@ -106,6 +115,15 @@ $SITE_TITLE = 'Fahrzeuge';
                                 </select>
                                 <button type="submit" class="ignis-btn ignis-btn--sm ignis-btn--secondary" formaction="<?= BASE_PATH ?>settings/vehicles/vehicles/emd-status"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> EMD-Status setzen</button>
                             </span>
+                            <span class="ignis-bulkbar__group">
+                                <label for="bulk-readiness" class="sr-only">Einsatzbereitschaft</label>
+                                <select name="readiness" id="bulk-readiness" class="ignis-input ignis-input--sm" data-custom-dropdown="true">
+                                    <?php foreach (Vehicle::READINESS as $readyKey => [$readyLabel]): ?>
+                                        <option value="<?= $readyKey ?>"><?= $readyLabel ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="ignis-btn ignis-btn--sm ignis-btn--secondary" formaction="<?= BASE_PATH ?>settings/vehicles/vehicles/readiness"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Bereitschaft setzen</button>
+                            </span>
                             <button type="submit" class="ignis-btn ignis-btn--sm ignis-btn--danger" formaction="<?= BASE_PATH ?>settings/vehicles/vehicles/delete" data-ignis-bulk-confirm="{n} ausgewählte Fahrzeuge wirklich löschen? Mängel und Protokollbezüge gehen mit."><i class="fa-solid fa-trash" aria-hidden="true"></i> Löschen</button>
                             <button type="button" class="ignis-btn ignis-btn--sm ignis-btn--ghost" data-ignis-bulk-clear>Abbrechen</button>
                         </form>
@@ -122,6 +140,7 @@ $SITE_TITLE = 'Fahrzeuge';
                                     <?= $list->th('name', 'Bezeichnung (Typ)', $pgPath) ?>
                                     <?= $list->th('kennzeichen', 'Kennzeichen', $pgPath) ?>
                                     <?= $list->th('rd', 'Fahrzeugtyp', $pgPath) ?>
+                                    <?= $list->th('readiness', 'Bereitschaft', $pgPath) ?>
                                     <?= $list->th('defects', 'Defekte', $pgPath, 'ignis-table__num') ?>
                                     <?= $list->th('active', 'Aktiv?', $pgPath) ?>
                                     <th scope="col" class="ignis-table__actions"><span class="sr-only">Aktionen</span></th>
@@ -130,7 +149,7 @@ $SITE_TITLE = 'Fahrzeuge';
                             <tbody>
                                 <?php if ($vehicles->isEmpty()): ?>
                                     <?php
-                                    if ($list->q !== '' || $list->filter('active') !== '') {
+                                    if ($list->q !== '' || $list->filter('active') !== '' || $list->filter('readiness') !== '') {
                                         $empty = [
                                             'variant' => 'sm',
                                             'icon'    => 'fa-magnifying-glass',
@@ -142,14 +161,14 @@ $SITE_TITLE = 'Fahrzeuge';
                                                     ? [['label' => $list->filter('active') === '1' ? 'Aktiv' : 'Inaktiv', 'removeHref' => $list->url($pgPath, ['active' => null, 'page' => null])]]
                                                     : [],
                                             ],
-                                            'actions' => [['label' => 'Filter zurücksetzen', 'href' => $list->url($pgPath, ['q' => null, 'active' => null, 'page' => null]), 'style' => 'secondary']],
+                                            'actions' => [['label' => 'Filter zurücksetzen', 'href' => $list->url($pgPath, ['q' => null, 'active' => null, 'readiness' => null, 'page' => null]), 'style' => 'secondary']],
                                         ];
                                     } else {
                                         $empty = [
                                             'variant'      => 'first',
                                             'tone'         => 'info',
                                             'icon'         => 'fa-truck-medical',
-                                            'ghostColumns' => 6,
+                                            'ghostColumns' => 7,
                                             'title'        => 'Noch keine Fahrzeuge',
                                             'text'         => $canManage
                                                 ? 'Fahrzeuge brauchst du für Protokolle, Mängel und das Fahrtenbuch.'
@@ -160,8 +179,9 @@ $SITE_TITLE = 'Fahrzeuge';
                                         ];
                                     }
                                     ?>
-                                    <tr><td colspan="<?= $canManage ? 8 : 7 ?>"><?php require dirname(__DIR__, 3) . '/partials/empty.php'; ?></td></tr>
+                                    <tr><td colspan="<?= $canManage ? 9 : 8 ?>"><?php require dirname(__DIR__, 3) . '/partials/empty.php'; ?></td></tr>
                                 <?php endif; ?>
+                                <?php $readinessOptions = array_map(static fn (string $key, array $ready): array => ['value' => $key, 'label' => $ready[0]], array_keys(Vehicle::READINESS), Vehicle::READINESS); ?>
                                 <?php foreach ($vehicles as $row):
                                     $rdLabel = $rdTypes[(int) $row['rd_type']] ?? 'Andere';
                                     $isActive    = (int) $row['active'] !== 0;
@@ -169,6 +189,8 @@ $SITE_TITLE = 'Fahrzeuge';
                                     $minOperable = $row['min_operable'];
                                     $defectChip  = ($minOperable !== null && (int) $minOperable === 0) ? 'danger' : 'warn';
                                     $rowId       = (int) $row['id'];
+                                    $rowReady    = isset(Vehicle::READINESS[$row['readiness'] ?? '']) ? $row['readiness'] : 'ready';
+                                    [$rowReadyLabel, $rowReadyTone] = Vehicle::READINESS[$rowReady];
                                     $rowHref     = BASE_PATH . 'settings/vehicles/vehicles/' . $rowId;
                                     $defectsHref = BASE_PATH . 'settings/vehicles/defects/index?vehicle=' . $rowId;
 
@@ -207,6 +229,11 @@ $SITE_TITLE = 'Fahrzeuge';
                                         <td><span data-vehicle-card="<?= $rowId ?>"><?= htmlspecialchars($row['name']) ?> (<?= htmlspecialchars($row['veh_type']) ?>)</span></td>
                                         <td><?= ($row['kennzeichen'] ?? '') !== '' ? '<span class="ignis-mono">' . htmlspecialchars($row['kennzeichen']) . '</span>' : '<span class="text-tertiary-text">-</span>' ?></td>
                                         <td><span class="ignis-chip"><?= $rdLabel ?></span></td>
+                                        <?php if ($canManage): ?>
+                                            <td data-ignis-edit="readiness" data-ignis-edit-url="<?= BASE_PATH ?>settings/vehicles/vehicles/<?= $rowId ?>/readiness" data-ignis-edit-options="<?= htmlspecialchars((string) json_encode($readinessOptions), ENT_QUOTES) ?>" data-value="<?= $rowReady ?>" aria-label="Bereitschaft, Doppelklick zum Ändern"><span class="ignis-chip ignis-chip--dot ignis-chip--<?= $rowReadyTone ?>"><?= $rowReadyLabel ?></span></td>
+                                        <?php else: ?>
+                                            <td><span class="ignis-chip ignis-chip--dot ignis-chip--<?= $rowReadyTone ?>"><?= $rowReadyLabel ?></span></td>
+                                        <?php endif; ?>
                                         <td class="ignis-table__num">
                                             <?php if ($openDefects > 0): ?>
                                                 <a href="<?= htmlspecialchars($defectsHref, ENT_QUOTES) ?>" class="ignis-chip ignis-chip--<?= $defectChip ?>" data-ignis-tooltip="Offene Defekte anzeigen" aria-label="<?= $openDefects ?> offene Defekte anzeigen"><?= $openDefects ?></a>
@@ -351,6 +378,7 @@ $SITE_TITLE = 'Fahrzeuge';
     <script src="<?= BASE_PATH ?>assets/js/modules/tactical-symbol-form.js"></script>
     <script src="<?= BASE_PATH ?>assets/js/modules/vehicles-admin.js"></script>
     <script type="module" src="<?= BASE_PATH ?>assets/js/pages/vehicle-preview.js"></script>
+    <?php if ($canManage): ?><script type="module" src="<?= BASE_PATH ?>assets/js/ui/cell-edit.js"></script><?php endif; ?>
     <script>
     initVehiclesAdminPage({
         basePath:  '<?= BASE_PATH ?>',

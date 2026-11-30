@@ -20,6 +20,7 @@ use Respect\Validation\Validator as v;
  *   - id         (optional, ein einzelnes Fahrzeug statt `ids`)
  *   - status     (optional, active oder inactive; prüft der Controller)
  *   - emd_status (optional, FMS-Status; prüft der Controller)
+ *   - readiness  (optional, Vehicle::READINESS; prüft der Controller)
  *
  * `ids` in der Ausgabe ist die Liste der Fahrzeug-Ids ohne Doppelte und
  * Nullen.
@@ -33,6 +34,7 @@ class VehicleSelectionRequest extends FormRequest
             v::key('id',         v::optional(v::intVal()), false),
             v::key('status',     v::stringType(), false),
             v::key('emd_status', v::stringType(), false),
+            v::key('readiness',  v::stringType(), false),
         );
     }
 
@@ -43,6 +45,7 @@ class VehicleSelectionRequest extends FormRequest
             'id'         => 'Ungültige ID.',
             'status'     => 'Unbekannter Status.',
             'emd_status' => 'Unbekannter Status.',
+            'readiness'  => 'Unbekannter Status.',
             'keySet'     => 'Das Formular enthält unbekannte Felder.',
         ];
     }
@@ -58,6 +61,7 @@ class VehicleSelectionRequest extends FormRequest
             'ids'        => array_values(array_unique(array_filter($ids, static fn (int $id): bool => $id > 0))),
             'status'     => (string) ($input['status'] ?? ''),
             'emd_status' => (string) ($input['emd_status'] ?? ''),
+            'readiness'  => (string) ($input['readiness'] ?? ''),
         ];
     }
 }
