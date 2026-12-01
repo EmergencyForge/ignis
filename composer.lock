@@ -976,11 +976,11 @@
         },
         {
             "name": "emergencyforge/editor-php",
-            "version": "0.15.1",
+            "version": "0.15.2",
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/editor/php",
-                "reference": "df803a6ae299a5352a5dd28762a076fe3383bef8"
+                "reference": "2f73e26b2157ee8fa84f87538db5b5222c7aa7f3"
             },
             "require": {
                 "php": ">=8.3",
