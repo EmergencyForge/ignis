@@ -428,4 +428,38 @@ final class PersonnelController
             return Response::json(['success' => false, 'message' => 'Datenbankfehler'], 500);
         }
     }
+
+    /**
+     * POST /api/personnel/rank-badge (multipart/form-data, Feld "badge")
+     *
+     * Legt ein Dienstgradabzeichen unter storage/rank-badges ab und gibt den
+     * Pfad fürs Badge-Feld zurück. Gespeichert wird erst mit dem Dialog. Wer
+     * eine Datei unter assets/img/dienstgrade austauscht, sieht keine Änderung,
+     * weil nur public/ ausgeliefert wird.
+     * Shortcut: ersetzte oder verworfene Uploads bleiben liegen; aufräumen,
+     * falls storage/rank-badges spürbar wächst.
+     */
+    public function uploadRankBadge(Request $request): Response
+    {
+        $fileInfo = $request->files['badge'] ?? null;
+        if (!is_array($fileInfo)) {
+            return Response::json(['success' => false, 'message' => 'Keine Datei hochgeladen'], 400);
+        }
+
+        try {
+            // Kein SVG: es kann Skript tragen (siehe StorageFileController::AREAS).
+            $gespeichert = FileUpload::store(
+                $fileInfo,
+                dirname(__DIR__, 4) . '/storage/rank-badges',
+                1024 * 1024,
+                ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'image/gif' => 'gif'],
+            );
+        } catch (UploadException $e) {
+            return Response::json(['success' => false, 'message' => $e->getMessage()], $e->status);
+        }
+
+        $path = 'storage/rank-badges/' . $gespeichert['name'];
+
+        return Response::json(['success' => true, 'path' => $path, 'url' => rank_badge_url($path)]);
+    }
 }

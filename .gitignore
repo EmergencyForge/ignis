@@ -11,6 +11,7 @@ storage/private/**/*.pdf
 storage/private/secret.key
 storage/private/mail-attachments/
 storage/profile-pictures/
+storage/rank-badges/
 storage/kb-images/
 node_modules/
 storage/cache/
