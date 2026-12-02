@@ -551,7 +551,7 @@
             case 'mayday': openMayday(trupp); break;
             case 'mayday-status': openMaydayStatus(trupp); break;
             case 'loeschen':
-                post('trupp/delete', { incident_id: cfg.incident, trupp_id: trupp.id })
+                post('team/delete', { incident_id: cfg.incident, trupp_id: trupp.id })
                     .then(function () { closeDrawer(); return load(); }, function (err) { toast(err.message, 'error'); });
                 break;
         }
@@ -779,7 +779,7 @@
             members: (t.members || []).map(function (m) { return { position: m.position, name: m.name || '' }; }),
         };
         if (t.id) body.trupp_id = t.id;
-        return post('trupp', body).then(function (data) {
+        return post('team', body).then(function (data) {
             return load().then(function () {
                 if (start) {
                     var created = truppById(data.trupp_id);
