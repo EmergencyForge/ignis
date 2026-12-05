@@ -63,6 +63,16 @@ try {
     $topDiscordDm = null;
 }
 
+// Eigene Daten: dieselben Seiten wie die Dashboard-Karten, nur ohne Umweg übers Dashboard.
+$topPlugins = $topLoggedIn && function_exists('app') ? app(\App\Plugins\PluginLoader::class) : null;
+$topAkteId  = $topLoggedIn ? \App\Personnel\AccountLink::currentId() : null;
+$topOwn = $topLoggedIn ? array_filter([
+    $topAkteId !== null && \App\Auth\Gate::allows('personnel.view') ? ['personnel/profile?id=' . $topAkteId, 'Meine Akte', 'id-card'] : null,
+    ['me/documents', 'Meine Dokumente', 'file-lines'],
+    $topPlugins?->isActive('forms') ? ['me/applications', 'Meine Anträge', 'file-signature'] : null,
+    $topPlugins !== null && ($topPlugins->isActive('enotf') || $topPlugins->isActive('firetab')) ? ['me/protocols', 'Meine Protokolle', 'clipboard-list'] : null,
+]) : [];
+
 $topTheme  = Theme::mode();
 $topThemes = [
     'dark'   => ['Dunkel', 'moon'],
@@ -122,7 +132,7 @@ $topPalette = Navigation::palette($topGroups);
             data-endpoint="<?= htmlspecialchars($topBasePath . 'api/system/global-search', ENT_QUOTES) ?>"
             data-ignis-actions="<?= htmlspecialchars((string) json_encode($topPalette, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES) ?>">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" class="ignis-topbar__search-input" data-ignis-global-search placeholder="Suchen" aria-label="Suche" autocomplete="off" aria-autocomplete="list" aria-expanded="false">
+            <input type="search" class="ignis-topbar__search-input" data-ignis-global-search placeholder="Personal, Fahrzeuge, Einsätze" aria-label="Suche" autocomplete="off" aria-autocomplete="list" aria-expanded="false">
             <kbd class="ignis-kbd" aria-hidden="true">Strg K</kbd>
         </div>
     <?php endif; ?>
@@ -181,7 +191,17 @@ $topPalette = Navigation::palette($topGroups);
                     </span>
                 </div>
                 <div class="ignis-menu__sep"></div>
-                <div class="ignis-menu__heading">Darstellung</div>
+                <?php if ($topOwn !== []): ?>
+                    <div class="ignis-menu__heading">Meine Daten</div>
+                    <?php foreach ($topOwn as [$topOwnPath, $topOwnLabel, $topOwnIcon]): ?>
+                        <a href="<?= htmlspecialchars($topBasePath . $topOwnPath, ENT_QUOTES) ?>" class="ignis-menu__item" role="menuitem"><i class="fa-solid fa-<?= $topOwnIcon ?>" aria-hidden="true"></i> <?= $topOwnLabel ?></a>
+                    <?php endforeach; ?>
+                    <div class="ignis-menu__sep"></div>
+                <?php endif; ?>
+                <?php // Selten gebraucht, deshalb zugeklappt: oben bleiben Konto und eigene Daten. ?>
+                <details class="ignis-menu__sub">
+                <summary class="ignis-menu__item"><i class="fa-solid fa-palette" aria-hidden="true"></i> Darstellung <span class="ignis-menu__sub-value"><?= htmlspecialchars(($topThemes[$topTheme][0] ?? '') . ' · ' . ($topModes[$topMode][0] ?? '')) ?></span><i class="fa-solid fa-chevron-down ignis-menu__sub-caret" aria-hidden="true"></i></summary>
+                <div class="ignis-menu__heading">Farbschema</div>
                 <?php // ProfileController::theme() speichert und leitet hierher zurück; die alte Seite blendet den Wechsel noch selbst über, bevor die neue Antwort ihr eigenes <style> mitbringt. ?>
                 <form method="POST" action="<?= htmlspecialchars($topBasePath . 'profile/theme', ENT_QUOTES) ?>" class="ignis-menu__form ignis-theme-options" onsubmit="document.head.insertAdjacentHTML('beforeend','<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>')">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(CsrfProtection::getToken(), ENT_QUOTES) ?>">
@@ -208,6 +228,7 @@ $topPalette = Navigation::palette($topGroups);
                         </button>
                     <?php endforeach; ?>
                 </form>
+                </details>
                 <?php if ($topDiscordDm !== null): ?>
                     <div class="ignis-menu__heading">Discord</div>
                     <form method="POST" action="<?= htmlspecialchars($topBasePath . 'profile/discord-dm', ENT_QUOTES) ?>" class="ignis-menu__form">

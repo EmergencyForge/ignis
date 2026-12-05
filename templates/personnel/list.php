@@ -22,6 +22,8 @@ $SITE_TITLE = 'Mitarbeiter';
 
 $pgPath  = 'personnel/list';
 $pgLabel = 'Mitarbeitern';
+// Dienstgrad und Archiv brauchen dasselbe Recht wie die Akte, der Export nur die Liste.
+$canBulkEdit = Gate::allows('personnel.update');
 ?>
     <div class="container-full relative" id="mainpageContainer">
         <!-- ------------ -->
@@ -100,11 +102,34 @@ $pgLabel = 'Mitarbeitern';
                         </a>
                     </form>
 
+                    <div class="ignis-workbench" data-ignis-workbench>
+                    <form method="POST" action="<?= BASE_PATH ?>personnel/bulk/export" class="ignis-bulkbar" data-ignis-bulkbar hidden>
+                        <?= csrf_field() ?>
+                        <span class="ignis-bulkbar__count"><b data-ignis-bulk-count>0</b> ausgewählt</span>
+                        <span class="ignis-bulkbar__spacer"></span>
+                        <?php if ($canBulkEdit): ?>
+                            <span class="ignis-bulkbar__group">
+                                <label for="bulk-dienstgrad" class="sr-only">Dienstgrad</label>
+                                <select name="dienstgrad" id="bulk-dienstgrad" class="ignis-input ignis-input--sm" data-custom-dropdown="true">
+                                    <?php foreach ($dienstgrade as $dg): ?>
+                                        <option value="<?= (int) $dg->id ?>" data-image="<?= htmlspecialchars((string) $dg->badgeUrl()) ?>"><?= htmlspecialchars($dg->name) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="ignis-btn ignis-btn--sm ignis-btn--secondary" formaction="<?= BASE_PATH ?>personnel/bulk/rank"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Dienstgrad setzen</button>
+                            </span>
+                        <?php endif; ?>
+                        <button type="submit" class="ignis-btn ignis-btn--sm ignis-btn--secondary" formaction="<?= BASE_PATH ?>personnel/bulk/export"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> CSV exportieren</button>
+                        <?php if ($canBulkEdit && !$showArchive): ?>
+                            <button type="submit" class="ignis-btn ignis-btn--sm ignis-btn--danger" formaction="<?= BASE_PATH ?>personnel/bulk/archive" data-ignis-bulk-confirm="{n} Mitarbeitende archivieren? Sie bekommen den Archiv-Dienstgrad und stehen danach im Archiv."><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archivieren</button>
+                        <?php endif; ?>
+                        <button type="button" class="ignis-btn ignis-btn--sm ignis-btn--ghost" data-ignis-bulk-clear>Abbrechen</button>
+                    </form>
                     <div class="twplus-table-card">
                         <div class="twplus-table-card__scroll">
                         <table data-ignis-mobile-table class="ignis-table" id="mitarbeiterTable">
                             <thead>
                                 <tr>
+                                    <th scope="col" class="ignis-table__check"><input type="checkbox" data-ignis-select-all aria-label="Alle auswählen"></th>
                                     <?= $list->th('dienstnr', 'Dienstnummer', $pgPath) ?>
                                     <?= $list->th('name', 'Name', $pgPath) ?>
                                     <?= $list->th('dienstgrad', 'Dienstgrad', $pgPath) ?>
@@ -164,7 +189,7 @@ $pgLabel = 'Mitarbeitern';
                                         ];
                                     }
                                     ?>
-                                    <tr><td colspan="7"><?php require dirname(__DIR__) . '/partials/empty.php'; ?></td></tr>
+                                    <tr><td colspan="8"><?php require dirname(__DIR__) . '/partials/empty.php'; ?></td></tr>
                                 <?php endif; ?>
                                 <?php foreach ($mitarbeiter as $m):
                                     $einstellungsdatum = $m->einstdatum->format('d.m.Y');
@@ -177,7 +202,8 @@ $pgLabel = 'Mitarbeitern';
                                     $rankBadgeUrl = $m->dienstgradModel?->badgeUrl();
                                     $profileUrl = BASE_PATH . 'personnel/profile?id=' . (int) $m->id;
                                 ?>
-                                    <tr>
+                                    <tr data-ignis-row="<?= (int) $m->id ?>" data-href="<?= $profileUrl ?>" tabindex="0">
+                                        <td data-label="Auswahl" data-mobile-select class="ignis-table__check"><input type="checkbox" data-ignis-select value="<?= (int) $m->id ?>" aria-label="<?= htmlspecialchars($m->fullname) ?> auswählen"></td>
                                         <td data-label="Dienstnummer" data-mobile-context><span class="ignis-mono"><?= htmlspecialchars($m->dienstnr) ?></span></td>
                                         <td data-label="Name" data-mobile-primary>
                                             <a class="ignis-entry" href="<?= $profileUrl ?>" data-mitarbeiter-card="<?= (int) $m->id ?>">
@@ -219,6 +245,7 @@ $pgLabel = 'Mitarbeitern';
                         </table>
                         </div>
                         <?php require dirname(__DIR__) . '/partials/pagination.php'; ?>
+                    </div>
                     </div>
                 </div>
             </div>

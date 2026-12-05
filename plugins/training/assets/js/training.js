@@ -417,8 +417,17 @@ function exam() {
         const open = [...form.querySelectorAll('[data-ignis-step]')].filter((step) => ![...step.querySelectorAll('input, select, textarea')]
             .some((f) => !f.matches('[data-ignis-flag]') && !f.disabled && ((f.type === 'checkbox' || f.type === 'radio') ? f.checked : f.value.trim() !== ''))).length;
         const timeout = event.submitter === null && form.dataset.timedOut === '1';
-        if (!timeout && !window.confirm(open > 0 ? `${open} ${open === 1 ? 'Frage ist' : 'Fragen sind'} noch offen. Trotzdem abgeben?` : 'Prüfung abgeben? Danach lässt sich nichts mehr ändern.')) {
+        if (!timeout) {
+            // Der Dialog antwortet asynchron: erst anhalten, nach dem Ja mit demselben Submitter neu absenden.
             event.preventDefault();
+            const text = open > 0 ? `${open} ${open === 1 ? 'Frage ist' : 'Fragen sind'} noch offen. Trotzdem abgeben?` : 'Danach lässt sich nichts mehr ändern.';
+            const ask = window.Dialog ? window.Dialog.confirm(text, { title: 'Prüfung abgeben?', confirmText: 'Abgeben' }) : Promise.resolve(window.confirm(text));
+            ask.then((ok) => {
+                if (!ok) return;
+                finished = true;
+                clearTimeout(pending);
+                form.requestSubmit(event.submitter);
+            });
             return;
         }
         finished = true;

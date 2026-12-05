@@ -30,7 +30,22 @@ $moduleSpans = array_count_values(array_map(static fn (array $c): int => $c['mod
     <p class="ignis-detail__muted">Fortschritt gibt es, sobald der Lehrgang läuft und jemand in Ausbildung ist.</p>
 <?php elseif ($columns === []): ?>
     <p class="ignis-detail__muted">Der Lehrplan hat noch keine Einheiten.</p>
-<?php else: ?>
+<?php else:
+    // Wie der Schalter „Hängt hinterher“: unter dem halben Durchschnitt.
+    $spread = ['Nicht begonnen' => 0, 'Läuft' => 0, 'Hängt hinterher' => 0, 'Abgeschlossen' => 0];
+    foreach ($learners as $p) {
+        $pct = (int) ($percent[$p->id] ?? 0);
+        $spread[match (true) {
+            $pct >= 100 => 'Abgeschlossen',
+            $pct === 0 => 'Nicht begonnen',
+            $average > 0 && $pct < $average / 2 => 'Hängt hinterher',
+            default => 'Läuft',
+        }]++;
+    }
+    ?>
+    <div class="ignis-card mb-3"><div class="ignis-card__body">
+        <figure class="ignis-ring" data-ignis-ring data-label="Teilnehmer" data-chart="<?= htmlspecialchars((string) json_encode(array_map(static fn (string $label, int $value): array => ['label' => $label, 'value' => $value], array_keys($spread), $spread)), ENT_QUOTES) ?>"></figure>
+    </div></div>
     <div class="flex items-center justify-between gap-3 mb-3 flex-wrap">
         <div class="tr-legend">
             <span><span class="tr-cell tr-cell--done"><i class="fa-solid fa-check" aria-hidden="true"></i></span> erledigt</span>

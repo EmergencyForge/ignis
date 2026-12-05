@@ -402,6 +402,11 @@
                 } else {
                   cell.innerHTML = '<span class="text-tertiary-text">-</span>';
                 }
+                const copyButton = cell.parentElement.querySelector('[data-ignis-copy]');
+                if (copyButton) {
+                  copyButton.setAttribute('data-ignis-copy', newValue);
+                  copyButton.hidden = !newValue;
+                }
               }
               if (d) {
                 const pn = document.getElementById('display-profilename');

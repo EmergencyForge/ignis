@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ce2d09c4ca0ba5d9e26252ba354deba0",
+    "content-hash": "e9dd289b65ecd7f38368d4e379ea8370",
     "packages": [
         {
             "name": "brick/math",
@@ -976,11 +976,11 @@
         },
         {
             "name": "emergencyforge/editor-php",
-            "version": "0.13.0",
+            "version": "0.15.2",
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/editor/php",
-                "reference": "8f2e934b4e1f03c4f84a0c813b8d03335208dfd4"
+                "reference": "2f73e26b2157ee8fa84f87538db5b5222c7aa7f3"
             },
             "require": {
                 "php": ">=8.3",
@@ -1268,7 +1268,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/theme",
-                "reference": "96f7dcdab504995b0f2bd5a766c31d07cc1341b4"
+                "reference": "02b6a5dd0394fa3eec4f997cd37070c5ce1ba08b"
             },
             "require": {
                 "php": ">=8.3",
@@ -1339,11 +1339,11 @@
         },
         {
             "name": "emergencyforge/ui-php",
-            "version": "1.14.0",
+            "version": "1.15.0",
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/ui/php",
-                "reference": "5c0368a48eb5802dd448503fbe5da2b2b34b4a08"
+                "reference": "20db52e4ffe9f3a7f58fe54b3fe145f3bfc0ca6c"
             },
             "require": {
                 "php": ">=8.3"
@@ -6404,16 +6404,16 @@
         },
         {
             "name": "twig/twig",
-            "version": "v3.30.0",
+            "version": "v3.31.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/Twig.git",
-                "reference": "8c737079b726af72ff8ef3c595be9f6a810ea1ef"
+                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/Twig/zipball/8c737079b726af72ff8ef3c595be9f6a810ea1ef",
-                "reference": "8c737079b726af72ff8ef3c595be9f6a810ea1ef",
+                "url": "https://api.github.com/repos/twigphp/Twig/zipball/6f6ec372231b53d1d564567a78beb8844cafa132",
+                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132",
                 "shasum": ""
             },
             "require": {
@@ -6468,7 +6468,7 @@
             ],
             "support": {
                 "issues": "https://github.com/twigphp/Twig/issues",
-                "source": "https://github.com/twigphp/Twig/tree/v3.30.0"
+                "source": "https://github.com/twigphp/Twig/tree/v3.31.1"
             },
             "funding": [
                 {
@@ -6480,7 +6480,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T13:20:01+00:00"
+            "time": "2026-11-24T12:48:40+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",

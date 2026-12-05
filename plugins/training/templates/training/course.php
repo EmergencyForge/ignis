@@ -47,6 +47,21 @@ ob_start();
                 <div class="twplus-page-header__copy">
                     <h1><?= htmlspecialchars($course->title) ?> <span class="ignis-chip <?= View::courseChip($course->state()) ?>"><?= htmlspecialchars($course->state()->label()) ?></span></h1>
                     <p class="twplus-page-header__description"><?= htmlspecialchars(implode(' · ', array_filter([$course->type->name, $course->period(), $lead !== null ? 'Leitung ' . $lead : null]))) ?></p>
+                    <?php
+                    $facts = array_filter([
+                        'Module'   => count($curriculum->modules),
+                        'Termine'  => $course->sessions()->count(),
+                        'Prüfungen' => count($exams),
+                        'Anmeldeschluss' => $course->state() === CourseStatus::EnrollmentOpen && $course->enroll_until !== null ? $course->enroll_until->format('d.m.Y') : null,
+                    ], static fn ($value): bool => $value !== null && $value !== 0);
+                    ?>
+                    <?php if ($facts !== []): ?>
+                        <dl class="tr-factbar">
+                            <?php foreach ($facts as $factLabel => $factValue): ?>
+                                <div><dt><?= $factLabel ?></dt><dd><?= htmlspecialchars((string) $factValue) ?></dd></div>
+                            <?php endforeach; ?>
+                        </dl>
+                    <?php endif; ?>
                 </div>
                 <?php if ($instructor): ?>
                     <div class="header-actions twplus-page-header__actions">

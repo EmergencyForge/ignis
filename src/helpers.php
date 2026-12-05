@@ -271,6 +271,22 @@ if (!function_exists('ignis_initials')) {
     }
 }
 
+if (!function_exists('ignis_copy_button')) {
+    /**
+     * Kleiner Kopier-Knopf neben einer Kennung (copy.js aus dem UI-Paket).
+     * `$what` nennt die Kennung für Screenreader und Tooltip, z.B. "Dienstnummer".
+     * Bei leerem Wert bleibt der Knopf versteckt, die Inline-Bearbeitung der
+     * Akte blendet ihn nach dem Speichern ein.
+     */
+    function ignis_copy_button(string $value, string $what): string
+    {
+        $label = htmlspecialchars($what . ' kopieren');
+
+        return '<button type="button" class="ignis-btn ignis-btn--ghost ignis-btn--sm ignis-btn--icon" data-ignis-copy="' . htmlspecialchars($value) . '"'
+            . ' data-ignis-tooltip="' . $label . '" aria-label="' . $label . '"' . ($value === '' ? ' hidden' : '') . '><i class="fa-solid fa-copy" aria-hidden="true"></i></button>';
+    }
+}
+
 if (!function_exists('old')) {
     /**
      * Die Eingabe aus dem letzten gescheiterten Formular-Post, damit das

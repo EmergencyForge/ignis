@@ -39,6 +39,19 @@ class Vehicle extends Model
     ];
 
     /**
+     * Einsatzbereitschaft, nur von Hand gesetzt (Spalte readiness). Reihenfolge
+     * ist die des Balkens über der Liste. Wert: [Beschriftung, Ton des Chips].
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    public const READINESS = [
+        'ready'          => ['Einsatzbereit', 'ok'],
+        'limited'        => ['Bedingt', 'warn'],
+        'workshop'       => ['Werkstatt', 'info'],
+        'out_of_service' => ['Außer Dienst', 'danger'],
+    ];
+
+    /**
      * Die FMS-Status, die ein Fahrzeug tragen kann, dieselbe Menge, die
      * fireTab beim Einzelfahrzeug erlaubt (FireController::setVehicleStatus)
      * und die der EMD-Sync liefert.

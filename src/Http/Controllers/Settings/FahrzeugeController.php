@@ -54,9 +54,10 @@ class FahrzeugeController extends Controller
             'rd'          => 'f.rd_type',
             'defects'     => 'open_defects',
             'active'      => 'f.active',
-        ], 'priority', 'asc', 25, ['active']);
+            'readiness'   => 'f.readiness',
+        ], 'priority', 'asc', 25, ['active', 'readiness']);
 
-        $build = function (bool $withDefects, bool $filterActive = true) use ($list): \Illuminate\Database\Query\Builder {
+        $build = function (bool $withDefects, bool $filterActive = true, bool $filterReadiness = true) use ($list): \Illuminate\Database\Query\Builder {
             $query = Capsule::table('intra_fahrzeuge as f')->select(
                 $withDefects
                     ? [
@@ -77,6 +78,9 @@ class FahrzeugeController extends Controller
             if ($filterActive && in_array($list->filter('active'), ['0', '1'], true)) {
                 $query->where('f.active', (int) $list->filter('active'));
             }
+            if ($filterReadiness && isset(Vehicle::READINESS[$list->filter('readiness')])) {
+                $query->where('f.readiness', $list->filter('readiness'));
+            }
 
             return $query;
         };
@@ -88,11 +92,18 @@ class FahrzeugeController extends Controller
         }
 
         $byActive = ListQuery::countBy($build(false, false), 'f.active');
+        // Der Balken zählt ohne eigenen Filter, sonst stünde neben dem gewählten Segment nur Null.
+        try {
+            $byReadiness = ListQuery::countBy($build(false, true, false), 'f.readiness');
+        } catch (PDOException) {
+            $byReadiness = [];
+        }
 
         $this->renderView('settings/vehicles/vehicles/index', [
-            'vehicles' => $vehicles->map(static fn ($row) => (array) $row),
-            'list'     => $list,
-            'counts'   => ['' => array_sum($byActive)] + $byActive,
+            'vehicles'  => $vehicles->map(static fn ($row) => (array) $row),
+            'list'      => $list,
+            'counts'    => ['' => array_sum($byActive)] + $byActive,
+            'readiness' => $byReadiness,
         ]);
     }
 
@@ -481,6 +492,69 @@ class FahrzeugeController extends Controller
             Flash::set('error', 'exception');
         }
 
+        $this->redirect('settings/vehicles/vehicles/index');
+    }
+
+    /**
+     * POST /settings/vehicles/vehicles/readiness: setzt die Einsatzbereitschaft
+     * der angehakten Fahrzeuge. Nur von Hand, kein Sync schreibt diese Spalte.
+     */
+    public function bulkReadiness(): Response
+    {
+        $this->requireAuth();
+        $this->ensureManage();
+
+        return $this->applyReadiness($this->selection());
+    }
+
+    /**
+     * POST /settings/vehicles/vehicles/{id}/readiness: dieselbe Änderung für
+     * eine Zeile, aus der Zelle der Liste (ui cell-edit.js). Die Zelle fragt
+     * als Fragment und bekommt JSON statt Weiterleitung.
+     */
+    public function readiness(Request $request, string $id): Response
+    {
+        $this->requireAuth();
+        $this->ensureManage();
+
+        $_POST['id'] = $id;
+        unset($_POST['ids']);
+
+        return $this->applyReadiness($this->selection());
+    }
+
+    /**
+     * @param array<string,mixed> $selection
+     */
+    private function applyReadiness(array $selection): Response
+    {
+        $fragment = self::wantsFragment();
+        $fail = function (string $message) use ($fragment): Response {
+            if ($fragment) {
+                return Response::json(['error' => $message], 422);
+            }
+            Flash::error($message);
+            $this->redirect('settings/vehicles/vehicles/index');
+        };
+
+        $readiness = $selection['readiness'];
+        if (!isset(Vehicle::READINESS[$readiness])) {
+            return $fail('Unbekannter Status.');
+        }
+        $existing = Capsule::table('intra_fahrzeuge')->whereIn('id', $selection['ids'])->pluck('id')->map(static fn ($v): int => (int) $v)->all();
+        if ($existing === []) {
+            return $fail('Kein Fahrzeug ausgewählt.');
+        }
+
+        $label = Vehicle::READINESS[$readiness][0];
+        foreach ($existing as $id) {
+            Capsule::table('intra_fahrzeuge')->where('id', $id)->update(['readiness' => $readiness]);
+            $this->audit('Fahrzeug aktualisiert [ID: ' . $id . ']', 'Bereitschaft: ' . $label . (count($existing) > 1 ? ' (Sammelaktion)' : ''), (int) $id);
+        }
+        if ($fragment) {
+            return Response::json(['ok' => true, 'label' => $label]);
+        }
+        Flash::success(count($existing) === 1 ? "Fahrzeug auf „{$label}\" gesetzt." : count($existing) . " Fahrzeuge auf „{$label}\" gesetzt.");
         $this->redirect('settings/vehicles/vehicles/index');
     }
 

@@ -121,4 +121,35 @@ final class PersonnelProfileTest extends FeatureTestCase
         $this->assertBodyNotContains('id="chk-show-archived"', $page);
         $this->assertBodyNotContains('onclick="confirmArchiveDoc(', $page);
     }
+
+    #[Test]
+    public function leser_sieht_nur_befuellte_felder_bearbeiter_alle(): void
+    {
+        $this->login(['personnel.view']);
+        $reader = $this->get('/personnel/profile', ['query' => ['id' => (string) $this->person->id]]);
+
+        $this->assertOk($reader);
+        $this->assertBodyNotContains('>Telefonnummer</td>', $reader);
+        $this->assertBodyNotContains('>Position</td>', $reader);
+        $this->assertBodyContains('data-ignis-copy="P-100"', $reader);
+
+        $this->login(['personnel.view', 'personnel.edit']);
+        $editor = $this->get('/personnel/profile', ['query' => ['id' => (string) $this->person->id]]);
+
+        $this->assertOk($editor);
+        $this->assertBodyContains('>Telefonnummer</td>', $editor);
+        $this->assertBodyContains('data-field="telefonnr"', $editor);
+    }
+
+    #[Test]
+    public function dokumente_ueberschrift_zaehlt_nur_aktive(): void
+    {
+        $this->login(['personnel.view']);
+        $this->dokument(900004, false);
+        $this->dokument(900005, true);
+
+        $page = $this->get('/personnel/profile', ['query' => ['id' => (string) $this->person->id]]);
+
+        $this->assertBodyContains('<h4>Dokumente <span class="ignis-chip ignis-chip--count">1</span></h4>', $page);
+    }
 }

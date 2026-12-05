@@ -34,6 +34,7 @@ final class StorageFileController
         // Origin des System-Logos liefe (siehe FileUpload-Aufruf in
         // Api\SystemController::uploadLogo()).
         'branding'         => [['png', 'jpg', 'jpeg', 'webp'], 'public, max-age=604800'],
+        'rank-badges'      => [['png', 'jpg', 'jpeg', 'webp', 'gif'], 'public, max-age=604800'],
     ];
 
     public function serve(Request $request, string $area, string $file): Response

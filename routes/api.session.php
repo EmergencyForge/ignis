@@ -115,6 +115,9 @@ $router->post('/api/personnel/upload-pfp',         [PersonnelController::class, 
 // ============================================================================
 $adminAuth = [JsonExceptionMiddleware::class, new AuthMiddleware(), new PermissionMiddleware('admin')];
 
+// Dienstgrade ändern darf nur ein Admin, also auch ihr Abzeichen hochladen.
+$router->post('/api/personnel/rank-badge', [PersonnelController::class, 'uploadRankBadge'], $adminAuth);
+
 // Composer-Status
 $router->match(['GET', 'POST'], '/api/system/composer-status',     [SystemApiController::class, 'composerStatus'], $adminAuth);
 $router->match(['GET', 'POST'], '/api/composer-status',        [SystemApiController::class, 'composerStatus'], $adminAuth);

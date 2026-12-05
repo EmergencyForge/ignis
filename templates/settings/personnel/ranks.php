@@ -93,10 +93,20 @@ $SITE_TITLE = 'Dienstgrade';
             </div>
 
             <div class="mb-3">
-                <label for="dienstgrad-badge" class="ignis-field__label">Badge <small class="form-hint">(Pfad oder URL, optional)</small></label>
+                <label for="dienstgrad-badge" class="ignis-field__label">Badge <small class="form-hint">(Bild hochladen, Pfad oder URL, optional)</small></label>
                 <div class="flex items-center gap-2">
                     <input type="text" class="ignis-input" name="badge" id="dienstgrad-badge" placeholder="assets/img/dienstgrade/bf/1.png">
                     <img id="dienstgrad-badge-preview" src="" alt="Vorschau des Badges" class="h-8 w-auto shrink-0" hidden>
+                </div>
+                <div class="ignis-file ignis-file--dropzone mt-2" id="dienstgrad-badge-dropzone" data-ignis-file data-max-bytes="1048576">
+                    <input type="file" id="dienstgrad-badge-file" accept="image/png,image/jpeg,image/webp,image/gif" class="ignis-file__input">
+                    <label for="dienstgrad-badge-file" class="ignis-file__zone">
+                        <span class="ignis-file__icon" aria-hidden="true"><i class="fa-solid fa-image"></i></span>
+                        <span class="ignis-file__title">Bild hierher ziehen oder <span class="ignis-file__link">auswählen</span></span>
+                        <span class="ignis-file__hint">PNG, JPEG, WebP oder GIF, max. 1 MB. Gilt nach dem Speichern.</span>
+                    </label>
+                    <div class="ignis-file__selected" hidden></div>
+                    <p class="ignis-file__error" role="alert" hidden></p>
                 </div>
             </div>
 
@@ -133,6 +143,36 @@ $SITE_TITLE = 'Dienstgrade';
             }
             input.addEventListener('blur', update);
             update();
+
+            // Upload sofort, der Pfad landet im Feld darüber und wird mit dem
+            // Dialog gespeichert (gleiches Muster wie das System-Logo).
+            var file = dlgEl.querySelector('#dienstgrad-badge-file');
+            var error = dlgEl.querySelector('#dienstgrad-badge-dropzone .ignis-file__error');
+            file.addEventListener('change', function () {
+                // file.js prüft Typ und Größe im selben change-Event, der Timeout läuft danach.
+                setTimeout(function () {
+                    var picked = file.files && file.files[0];
+                    if (!picked || file.getAttribute('aria-invalid') === 'true') return;
+                    var data = new FormData();
+                    data.append('badge', picked);
+                    file.disabled = true;
+                    function fail(message) {
+                        error.textContent = message;
+                        error.hidden = false;
+                        file.setAttribute('aria-invalid', 'true');
+                    }
+                    fetch(basePath + 'api/personnel/rank-badge', { method: 'POST', body: data })
+                        .then(function (r) { return r.json(); })
+                        .then(function (res) {
+                            if (!res.success) { fail(res.message || 'Upload fehlgeschlagen'); return; }
+                            input.value = res.path;
+                            preview.src = res.url;
+                            preview.hidden = false;
+                        })
+                        .catch(function () { fail('Upload fehlgeschlagen'); })
+                        .finally(function () { file.disabled = false; });
+                }, 0);
+            });
         }
 
         function openCreateDienstgradModal() {

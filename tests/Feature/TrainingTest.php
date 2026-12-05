@@ -413,6 +413,33 @@ final class TrainingTest extends FeatureTestCase
     }
 
     #[Test]
+    public function overview_offers_the_next_unit_and_the_course_shows_its_facts(): void
+    {
+        $lead    = $this->account();
+        $type    = $this->type();
+        $course  = $this->course($type, 'running', lead: $lead['user']);
+        $unit    = $this->unit($type, ['kind' => 'text', 'title' => 'Erste Hilfe am Kind']);
+        $learner = $this->account();
+        $this->admit($course, $learner['personnel']);
+
+        $this->as($learner['user'], ['training.view']);
+        $index = $this->get('/training');
+        $this->assertOk($index);
+        $this->assertBodyContains('href="/training/courses/' . $course->id . '/units/' . $unit->id . '" class="ignis-btn ignis-btn--primary"><i class="fa-solid fa-play" aria-hidden="true"></i> Weitermachen</a>', $index);
+
+        $page = $this->get('/training/courses/' . $course->id);
+        $this->assertBodyContains('<div><dt>Module</dt><dd>1</dd></div>', $page);
+        $this->assertBodyNotContains('<dt>Termine</dt>', $page);
+
+        $this->as($lead['user'], ['training.teach']);
+        $manage = $this->get('/training/manage/' . $course->id);
+        $this->assertOk($manage);
+        $this->assertBodyContains('data-ignis-ring data-label="Teilnehmer"', $manage);
+        $this->assertBodyContains('&quot;label&quot;:&quot;Nicht begonnen&quot;,&quot;value&quot;:1', $manage);
+        $this->assertBodyContains('assets/js/ui/ring.js', $manage);
+    }
+
+    #[Test]
     public function outsiders_do_not_see_a_running_course(): void
     {
         $course   = $this->course($this->type(), 'running');

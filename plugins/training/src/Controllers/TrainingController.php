@@ -43,6 +43,7 @@ final class TrainingController extends BaseController
     {
         $personnelId = self::personnelId();
         $mine        = [];
+        $continue    = null;
         if ($personnelId !== null) {
             /** @var list<Participation> $rows */
             $rows = Participation::query()->with('course.type')->where('personnel_id', $personnelId)->orderByDesc('id')->get()->all();
@@ -50,7 +51,15 @@ final class TrainingController extends BaseController
                 $percent = null;
                 if ($participation->canLearn()) {
                     $curriculum = Curriculum::for($participation->course);
-                    $percent    = $curriculum->progress($curriculum->states([$participation->id])[$participation->id])->percent();
+                    $state      = $curriculum->states([$participation->id])[$participation->id] ?? [];
+                    $progress   = $curriculum->progress($state);
+                    $percent    = $progress->percent();
+                    // Die Karte oben zeigt nur einen Lehrgang: den neuesten, in dem noch etwas offen ist.
+                    $next = $continue === null ? $progress->next() : null;
+                    $unit = $next !== null ? $curriculum->unit($next->id) : null;
+                    if ($unit !== null) {
+                        $continue = ['course' => $participation->course, 'unit' => $unit, 'resume' => $curriculum->resumeLabel($unit, $state[$unit->id] ?? null), 'percent' => $percent];
+                    }
                 }
                 $mine[] = ['participation' => $participation, 'percent' => $percent];
             }
@@ -73,6 +82,7 @@ final class TrainingController extends BaseController
 
         return $this->page('training/index', [
             'mine'      => $mine,
+            'continue'  => $continue,
             'open'      => $open,
             'linked'    => $personnelId !== null,
             'canTeach'  => TrainingPolicy::teach(),

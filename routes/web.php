@@ -203,6 +203,13 @@ $mitarbeiterCommentAuth = [new AuthMiddleware(), new PolicyMiddleware('personnel
 
 $router->get('/personnel/list',     [PersonnelController::class, 'index'], $mitarbeiterListAuth);
 
+// Aktionsleiste der Liste: Export braucht nur das Listenrecht, Dienstgrad
+// und Archiv dasselbe Recht wie die Akte (personnel.update).
+$mitarbeiterUpdateAuth = [new AuthMiddleware(), new PolicyMiddleware('personnel.update')];
+$router->post('/personnel/bulk/export',  [PersonnelController::class, 'bulkExport'],  $mitarbeiterListAuth);
+$router->post('/personnel/bulk/rank',    [PersonnelController::class, 'bulkRank'],    $mitarbeiterUpdateAuth);
+$router->post('/personnel/bulk/archive', [PersonnelController::class, 'bulkArchive'], $mitarbeiterUpdateAuth);
+
 $router->get('/personnel/profile',     [PersonnelController::class, 'show'], $mitarbeiterViewAuth);
 
 // Profile POST-Dispatcher anhand $_POST['new']
@@ -408,6 +415,16 @@ $router->post(
     [\App\Http\Controllers\EditorDocumentController::class, 'revoke'],
     [new AuthMiddleware()],
 );
+$router->post(
+    '/documents/{id:\d+}/delete',
+    [\App\Http\Controllers\EditorDocumentController::class, 'destroy'],
+    [new AuthMiddleware()],
+);
+$router->post(
+    '/personnel/{id:\d+}/documents/upload',
+    [\App\Http\Controllers\EditorDocumentController::class, 'upload'],
+    [new AuthMiddleware()],
+);
 
 // Echtheitsprüfung von Urkunden, öffentlich.
 $router->get('/verify', [\App\Http\Controllers\VerifyController::class, 'show']);
@@ -431,6 +448,8 @@ $router->get('/settings/vehicles/vehicles/{id:\d+}/edit',    [\App\Http\Controll
 $router->get('/settings/vehicles/vehicles/{id:\d+}',         [\App\Http\Controllers\Settings\FahrzeugeController::class, 'show'],    $settingsAuth);
 $router->post('/settings/vehicles/vehicles/status',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'bulkStatus'], [new AuthMiddleware()]);
 $router->post('/settings/vehicles/vehicles/emd-status', [\App\Http\Controllers\Settings\FahrzeugeController::class, 'bulkEmdStatus'], [new AuthMiddleware()]);
+$router->post('/settings/vehicles/vehicles/readiness',  [\App\Http\Controllers\Settings\FahrzeugeController::class, 'bulkReadiness'], [new AuthMiddleware()]);
+$router->post('/settings/vehicles/vehicles/{id:\d+}/readiness', [\App\Http\Controllers\Settings\FahrzeugeController::class, 'readiness'], [new AuthMiddleware()]);
 $router->post('/settings/vehicles/vehicles/delete',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'destroy'],    [new AuthMiddleware()]);
 $router->get('/settings/vehicles/vehload/index',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'beladelistenIndex'], $settingsAuth);
 $router->get('/settings/vehicles/defects/index',     [\App\Http\Controllers\Settings\FahrzeugeController::class, 'defekteIndex'], $settingsAuth);

@@ -149,4 +149,5 @@ ob_start();
     </div>
     <script type="module" src="<?= $base ?>assets/js/ui/tabs.js"></script>
     <script type="module" src="<?= $base ?>assets/js/ui/menu.js"></script>
+    <script type="module" src="<?= $base ?>assets/js/ui/ring.js"></script>
     <script type="module" src="<?= htmlspecialchars(asset('plugins/training/assets/js/training.js')) ?>"></script>

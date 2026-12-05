@@ -1,5 +1,84 @@
 # Changelog
 
+## 2026.1.25
+
+Fasst die Beta 2026.1.25 und die Fehlerbehebungen danach für alle zusammen, die bei 2026.1.24 stehen.
+
+### Personal
+- In der Mitarbeiterliste bekommen markierte Zeilen eine Aktionsleiste: Dienstgrad setzen, archivieren (nach Rückfrage auf den ersten Archiv-Dienstgrad) oder nur die Auswahl als CSV exportieren. Ein Dienstgrad aus der Leiste landet genauso im Verlauf wie einer aus dem Profil. Wer nur `personnel.view` hat, sieht nur den Export
+- In der Personalakte sehen Leser nur ausgefüllte Stammdaten, Bearbeiter weiter auch die leeren. Charakter-ID, Discord-ID, Dienstnummer und Akten-ID haben einen Knopf zum Kopieren. Kommentare und Dokumente zeigen ihre Anzahl in der Überschrift, archivierte Dokumente zählen nicht mit
+- Links auf Mitarbeiter in Dokumenten, auf der Kontoseite und bei den Registrierungscodes zeigen beim Überfahren dieselbe Karte wie die Mitarbeiterliste
+- Das Abzeichen eines Dienstgrads lässt sich im Dialog direkt hochladen (PNG, JPEG, WebP oder GIF bis 1 MB). Eine Datei unter `assets/img/dienstgrade` auszutauschen änderte nichts an der Anzeige, weil nur die Kopie in `public/` ausgeliefert wird
+
+### Dokumente
+- Falsch ausgestellte Dokumente lassen sich endgültig löschen. PDF und Eintrag sind dann weg, im Verlauf des Profils und im Audit-Log bleibt ein Vermerk, und unter `/verify` ist der Prüfcode unbekannt. Löschen braucht das Recht, Dokumente zu verwalten
+- Im Profil lassen sich externe PDFs hochladen, etwa anerkannte Lehrgangsnachweise anderer Organisationen (nur PDF, bis 10 MB). Sie stehen im Profil und unter „Meine Dokumente“, wo jetzt auch die ausgestellten Editor-Dokumente stehen
+- Der Editor kann einen Papierhintergrund für Briefköpfe und Vorlagen hinterlegen
+
+### Fahrzeuge
+- Fahrzeuge haben eine Einsatzbereitschaft: einsatzbereit, eingeschränkt, Werkstatt oder außer Dienst. Sie wird nur von Hand gesetzt, der Abgleich mit dem EMD ändert sie nie
+- Über der Liste steht pro Zustand ein Filter mit Anzahl. Wer Fahrzeuge bearbeiten darf, ändert die Bereitschaft direkt in der Spalte oder für mehrere Fahrzeuge auf einmal
+
+### Ausbildung
+- Die Übersicht beginnt mit der nächsten Einheit aus dem neuesten laufenden Lehrgang
+- Der Kopf eines Lehrgangs nennt Module, Termine, Prüfungen und den Anmeldeschluss
+- Im Reiter Fortschritt zeigt ein Ring über der Matrix, wie viele noch nicht angefangen haben, dabei sind, hinterherhängen oder fertig sind
+
+### Anmeldung und Konto
+- Auf der Anmeldeseite steht Discord jetzt oben. Der Einladungscode liegt in einem eingeklappten Bereich, der nach einem falschen Code offen bleibt, und jeder Fehler hat eine eigene Überschrift
+- Das Benutzermenü führt zum eigenen Profil, zu Dokumenten, Anträgen und Protokollen. Die Anzeige-Einstellungen sind in ein Untermenü gewandert
+- Das Suchfeld sagt, was es findet, und die Suche kennt auch außerhalb von efOS die zuletzt geöffneten Seiten
+- Rückfragen beim Erneuern des Kalender-Tokens, beim Löschen von eNOTF-Links und Kategorien und beim Abgeben einer Prüfung kommen als Dialog von ignis statt als Browser-Fenster
+
+### Docker
+- `docker-compose.prod.yml` hat einen optionalen Caddy für HTTPS. Mit `COMPOSE_PROFILES=https` in der `.env` startet er, holt das Zertifikat für die Domain aus `SYSTEM_URL` und setzt die Header, die ignis hinter einem Proxy braucht
+- `docker/install.sh` richtet einen frischen Linux-Server in einem Schritt ein: installiert Docker, falls es fehlt, fragt nach Domain und Discord-Zugangsdaten, erzeugt das Datenbank-Passwort, schreibt die `.env`, startet alles und wartet, bis ignis läuft. Alle Antworten können auch aus Umgebungsvariablen kommen, so läuft es auch per cloud-init
+
+### Sicherheit
+- twig ist auf 3.31.1 gehoben. Die Version davor war von mehreren Lücken in der Sandbox betroffen
+
+### Behoben
+- Im Dokument-Editor wurde ein automatisch ausgefülltes Feld im dunklen Design beim Anklicken weiß und unlesbar
+- Im fireTab ließ sich im Reiter Atemschutz kein Trupp anlegen oder löschen, das Tablet schickte die Anfrage an eine Adresse, die es nicht mehr gibt (404)
+
+Dazu gehören ui 1.15.0 und editor 0.15.2.
+
+## 2026.1.25-beta
+
+### Personal
+- In der Mitarbeiterliste bekommen markierte Zeilen eine Aktionsleiste: Dienstgrad setzen, archivieren (nach Rückfrage auf den ersten Archiv-Dienstgrad) oder nur die Auswahl als CSV exportieren. Ein Dienstgrad aus der Leiste landet genauso im Verlauf wie einer aus dem Profil. Wer nur `personnel.view` hat, sieht nur den Export
+- In der Personalakte sehen Leser nur ausgefüllte Stammdaten, Bearbeiter weiter auch die leeren. Charakter-ID, Discord-ID, Dienstnummer und Akten-ID haben einen Knopf zum Kopieren. Kommentare und Dokumente zeigen ihre Anzahl in der Überschrift, archivierte Dokumente zählen nicht mit
+- Links auf Mitarbeiter in Dokumenten, auf der Kontoseite und bei den Registrierungscodes zeigen beim Überfahren dieselbe Karte wie die Mitarbeiterliste
+
+### Dokumente
+- Falsch ausgestellte Dokumente lassen sich endgültig löschen. PDF und Eintrag sind dann weg, im Verlauf des Profils und im Audit-Log bleibt ein Vermerk, und unter `/verify` ist der Prüfcode unbekannt. Löschen braucht das Recht, Dokumente zu verwalten
+- Im Profil lassen sich externe PDFs hochladen, etwa anerkannte Lehrgangsnachweise anderer Organisationen (nur PDF, bis 10 MB). Sie stehen im Profil und unter „Meine Dokumente“, wo jetzt auch die ausgestellten Editor-Dokumente stehen
+- Der Editor kann einen Papierhintergrund für Briefköpfe und Vorlagen hinterlegen
+
+### Fahrzeuge
+- Fahrzeuge haben eine Einsatzbereitschaft: einsatzbereit, eingeschränkt, Werkstatt oder außer Dienst. Sie wird nur von Hand gesetzt, der Abgleich mit dem EMD ändert sie nie
+- Über der Liste steht pro Zustand ein Filter mit Anzahl. Wer Fahrzeuge bearbeiten darf, ändert die Bereitschaft direkt in der Spalte oder für mehrere Fahrzeuge auf einmal
+
+### Ausbildung
+- Die Übersicht beginnt mit der nächsten Einheit aus dem neuesten laufenden Lehrgang
+- Der Kopf eines Lehrgangs nennt Module, Termine, Prüfungen und den Anmeldeschluss
+- Im Reiter Fortschritt zeigt ein Ring über der Matrix, wie viele noch nicht angefangen haben, dabei sind, hinterherhängen oder fertig sind
+
+### Anmeldung und Konto
+- Auf der Anmeldeseite steht Discord jetzt oben. Der Einladungscode liegt in einem eingeklappten Bereich, der nach einem falschen Code offen bleibt, und jeder Fehler hat eine eigene Überschrift
+- Das Benutzermenü führt zum eigenen Profil, zu Dokumenten, Anträgen und Protokollen. Die Anzeige-Einstellungen sind in ein Untermenü gewandert
+- Das Suchfeld sagt, was es findet, und die Suche kennt auch außerhalb von efOS die zuletzt geöffneten Seiten
+- Rückfragen beim Erneuern des Kalender-Tokens, beim Löschen von eNOTF-Links und Kategorien und beim Abgeben einer Prüfung kommen als Dialog von ignis statt als Browser-Fenster
+
+### Docker
+- `docker-compose.prod.yml` hat einen optionalen Caddy für HTTPS. Mit `COMPOSE_PROFILES=https` in der `.env` startet er, holt das Zertifikat für die Domain aus `SYSTEM_URL` und setzt die Header, die ignis hinter einem Proxy braucht
+- `docker/install.sh` richtet einen frischen Linux-Server in einem Schritt ein: installiert Docker, falls es fehlt, fragt nach Domain und Discord-Zugangsdaten, erzeugt das Datenbank-Passwort, schreibt die `.env`, startet alles und wartet, bis ignis läuft. Alle Antworten können auch aus Umgebungsvariablen kommen, so läuft es auch per cloud-init
+
+### Sicherheit
+- twig ist auf 3.31.1 gehoben. Die Version davor war von mehreren Lücken in der Sandbox betroffen
+
+Dazu gehören ui 1.15.0 und editor 0.15.1.
+
 ## 2026.1.24
 
 Fasst die Betas 2026.1.8 bis 2026.1.24 für alle zusammen, die bei 2026.1.7 stehen.
