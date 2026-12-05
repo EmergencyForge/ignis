@@ -191,13 +191,11 @@ $topPalette = Navigation::palette($topGroups);
                     </span>
                 </div>
                 <div class="ignis-menu__sep"></div>
-                <?php if ($topOwn !== []): ?>
-                    <div class="ignis-menu__heading">Meine Daten</div>
-                    <?php foreach ($topOwn as [$topOwnPath, $topOwnLabel, $topOwnIcon]): ?>
-                        <a href="<?= htmlspecialchars($topBasePath . $topOwnPath, ENT_QUOTES) ?>" class="ignis-menu__item" role="menuitem"><i class="fa-solid fa-<?= $topOwnIcon ?>" aria-hidden="true"></i> <?= $topOwnLabel ?></a>
-                    <?php endforeach; ?>
-                    <div class="ignis-menu__sep"></div>
-                <?php endif; ?>
+                <div class="ignis-menu__heading">Meine Daten</div>
+                <?php foreach ($topOwn as [$topOwnPath, $topOwnLabel, $topOwnIcon]): ?>
+                    <a href="<?= htmlspecialchars($topBasePath . $topOwnPath, ENT_QUOTES) ?>" class="ignis-menu__item" role="menuitem"><i class="fa-solid fa-<?= $topOwnIcon ?>" aria-hidden="true"></i> <?= $topOwnLabel ?></a>
+                <?php endforeach; ?>
+                <div class="ignis-menu__sep"></div>
                 <?php // Selten gebraucht, deshalb zugeklappt: oben bleiben Konto und eigene Daten. ?>
                 <details class="ignis-menu__sub">
                 <summary class="ignis-menu__item"><i class="fa-solid fa-palette" aria-hidden="true"></i> Darstellung <span class="ignis-menu__sub-value"><?= htmlspecialchars(($topThemes[$topTheme][0] ?? '') . ' · ' . ($topModes[$topMode][0] ?? '')) ?></span><i class="fa-solid fa-chevron-down ignis-menu__sub-caret" aria-hidden="true"></i></summary>

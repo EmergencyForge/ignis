@@ -423,7 +423,7 @@ final class Navigation
             }
         }
 
-        if ($bestGroup !== null && $bestItem !== null) {
+        if ($bestGroup !== null) {
             $groups[$bestGroup]['items'][$bestItem]['active'] = true;
         }
     }
