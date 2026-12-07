@@ -129,8 +129,9 @@ try {
             }
         }
 
-        $characters = User::query()->where('account_id', $account->id)->where('is_active', 1)->orderBy('id')->get();
-        if ($characters->isEmpty()) {
+        $characters = User::query()->where('account_id', $account->id)->where('is_active', 1)->orderBy('id');
+        $character = (clone $characters)->first();
+        if ($character === null) {
             SessionManager::setRegistrationError('Dein Benutzerkonto wurde deaktiviert. Bitte wende dich an einen Administrator.');
             return Response::redirect(BASE_PATH . 'login');
         }
@@ -143,7 +144,7 @@ try {
             Characters::await($account);
             return Response::redirect(BASE_PATH . 'characters');
         }
-        SessionManager::loginAccount($characters->first()->refresh()->toArray());
+        SessionManager::loginAccount($character->refresh()->toArray());
     } else {
         // Check registration mode
         $registrationMode = defined('REGISTRATION_MODE') ? REGISTRATION_MODE : 'open';

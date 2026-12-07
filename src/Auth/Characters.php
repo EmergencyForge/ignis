@@ -106,9 +106,10 @@ final class Characters
     /** Charakter, mit dem das Konto ohne Auswahl startet: der zuletzt gewählte, sonst der erste aktive. */
     public static function preferred(Account $account): ?User
     {
-        $characters = User::query()->where('account_id', $account->id)->where('is_active', 1)->orderBy('id')->get();
+        $characters = User::query()->where('account_id', $account->id)->where('is_active', 1)->orderBy('id');
+        $last = $account->last_user_id === null ? null : (clone $characters)->where('id', $account->last_user_id)->first();
 
-        return $characters->firstWhere('id', $account->last_user_id) ?? $characters->first();
+        return $last ?? $characters->first();
     }
 
     /**

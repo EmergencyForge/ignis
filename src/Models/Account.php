@@ -68,9 +68,8 @@ class Account extends Model
             ->where('account_id', $this->id)
             ->where('is_active', 1)
             ->with(['userRole', 'mitarbeiter.dienstgradModel'])
+            ->orderByRaw('id = ? DESC', [(int) $this->last_user_id])
             ->orderBy('id')
-            ->get()
-            ->sortBy(fn (User $user): int => $user->id === $this->last_user_id ? 0 : 1)
-            ->values();
+            ->get();
     }
 }
