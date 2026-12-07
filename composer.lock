@@ -1339,11 +1339,11 @@
         },
         {
             "name": "emergencyforge/ui-php",
-            "version": "1.16.0",
+            "version": "1.17.0",
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/ui/php",
-                "reference": "ca63e9600551e800f1addf34cbc7775996bb1729"
+                "reference": "f1a5985d2c58b236b563a06ce0e64754d12bc5b4"
             },
             "require": {
                 "php": ">=8.3"
