@@ -73,6 +73,10 @@ $topOwn = $topLoggedIn ? array_filter([
     $topPlugins !== null && ($topPlugins->isActive('enotf') || $topPlugins->isActive('firetab')) ? ['me/protocols', 'Meine Protokolle', 'clipboard-list'] : null,
 ]) : [];
 
+// Weitere Charaktere des Kontos, nur wenn es mehr als einen gibt (App\Auth\Characters).
+$topCharacters = $topLoggedIn && \App\Auth\Characters::currentHasSeveral()
+    ? \App\Auth\Characters::ofCurrentAccount()
+    : [];
 $topTheme  = Theme::mode();
 $topThemes = [
     'dark'   => ['Dunkel', 'moon'],
@@ -190,6 +194,22 @@ $topPalette = Navigation::palette($topGroups);
                         <?php endif; ?>
                     </span>
                 </div>
+                <?php if ($topCharacters !== []): ?>
+                    <div class="ignis-menu__sep"></div>
+                    <div class="ignis-menu__heading">Charakter</div>
+                    <?php foreach ($topCharacters as $topCharacter): ?>
+                        <form method="POST" action="<?= htmlspecialchars($topBasePath . 'characters', ENT_QUOTES) ?>" class="ignis-menu__form">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(CsrfProtection::getToken(), ENT_QUOTES) ?>">
+                            <input type="hidden" name="user_id" value="<?= (int) $topCharacter['id'] ?>">
+                            <button type="submit" class="ignis-menu__item ignis-menu__character<?= $topCharacter['current'] ? ' is-current' : '' ?>" role="menuitemradio" aria-checked="<?= $topCharacter['current'] ? 'true' : 'false' ?>">
+                                <span class="ignis-topbar__avatar" aria-hidden="true"><?php if ($topCharacter['photo'] !== null): ?><img src="<?= htmlspecialchars($topCharacter['photo'], ENT_QUOTES) ?>" alt=""><?php else: ?><?= htmlspecialchars($topCharacter['initials']) ?><?php endif; ?></span>
+                                <span class="ignis-menu__character-text"><span><?= htmlspecialchars($topCharacter['name']) ?></span><?php if ($topCharacter['subtitle'] !== null): ?><small><?= htmlspecialchars($topCharacter['subtitle']) ?></small><?php endif; ?></span>
+                                <?php if ($topCharacter['current']): ?><i class="fa-solid fa-check ignis-menu__check" aria-hidden="true"></i><?php endif; ?>
+                            </button>
+                        </form>
+                    <?php endforeach; ?>
+                    <a href="<?= htmlspecialchars($topBasePath . 'characters', ENT_QUOTES) ?>" class="ignis-menu__item" role="menuitem"><i class="fa-solid fa-users" aria-hidden="true"></i> Alle Charaktere</a>
+                <?php endif; ?>
                 <div class="ignis-menu__sep"></div>
                 <div class="ignis-menu__heading">Meine Daten</div>
                 <?php foreach ($topOwn as [$topOwnPath, $topOwnLabel, $topOwnIcon]): ?>

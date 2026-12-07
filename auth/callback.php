@@ -2,14 +2,17 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../assets/config/config.php';
 
+use App\Auth\Characters;
 use App\Auth\DiscordRegistration;
 use App\Helpers\DiscordOAuth;
+use App\Models\Account;
 use App\Models\RegistrationCode;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\NotificationManager;
 use App\Personnel\AccountLink;
 use App\Session\SessionManager;
+use App\Utils\AuditLogger;
 use EmergencyForge\Http\Response;
 
 if (\App\Auth\FabricaClient::enabled()) return Response::text('Die direkte Discord-Anmeldung ist deaktiviert.', 403);
@@ -54,8 +57,9 @@ try {
     $totalUsers = User::query()->count();
     $isFirstUser = ($totalUsers == 0);
 
-    // Check if user exists first to determine if this is a login or registration attempt
-    $userExists = User::query()->where('discord_id', $discordId)->exists();
+    // Konto zur Discord-ID; seine Charaktere sind Zeilen in intra_users.
+    $account = Account::query()->where('discord_id', $discordId)->first();
+    $userExists = $account !== null && User::query()->where('account_id', $account->id)->exists();
 
     // If user doesn't exist and registration is closed, reject before proceeding (unless first user)
     if (!$userExists && !$isFirstUser) {
@@ -105,18 +109,42 @@ try {
         }
     }
 
-    $user = User::query()->where('discord_id', $discordId)->first();
+    $account ??= Account::query()->where('discord_id', $discordId)->first();
+    $known = $account !== null && User::query()->where('account_id', $account->id)->exists();
 
-    if ($user) {
-        // Deaktivierte Benutzer ablehnen
-        if (isset($user->is_active) && !$user->is_active) {
+    if ($known) {
+        // Eine Einladung für ein bestehendes Konto wird ein weiterer Charakter.
+        $code = SessionManager::getRegistrationCode();
+        if ($code) {
+            try {
+                $character = DiscordRegistration::create($discordId, $username, (int) $defaultRole->id, false, $code);
+                SessionManager::clearRegistrationCode();
+                (new AuditLogger())->log((int) $character->id, 'Charakter hinzugefügt', null, 'System', 0, ['user_id' => (int) $character->id, 'account_id' => (int) $account->id]);
+                SessionManager::loginAccount($character->toArray());
+                return Response::redirect(SessionManager::pullRedirectUrl() ?? BASE_PATH . 'index');
+            } catch (\DomainException $e) {
+                SessionManager::clearRegistrationCode();
+                SessionManager::setRegistrationError($e->getMessage());
+                return Response::redirect(BASE_PATH . 'login');
+            }
+        }
+
+        $characters = User::query()->where('account_id', $account->id)->where('is_active', 1)->orderBy('id');
+        $character = (clone $characters)->first();
+        if ($character === null) {
             SessionManager::setRegistrationError('Dein Benutzerkonto wurde deaktiviert. Bitte wende dich an einen Administrator.');
             return Response::redirect(BASE_PATH . 'login');
         }
 
         // Discord als Rückfall: ein freies Konto mit genau einem passenden Mitarbeiter verknüpfen.
         AccountLink::autoLinkByDiscord($discordId);
-        SessionManager::loginAccount($user->toArray());
+
+        if ($characters->count() > 1) {
+            // Mehrere Charaktere: erst wählen, mit wem gearbeitet wird.
+            Characters::await($account);
+            return Response::redirect(BASE_PATH . 'characters');
+        }
+        SessionManager::loginAccount($character->refresh()->toArray());
     } else {
         // Check registration mode
         $registrationMode = defined('REGISTRATION_MODE') ? REGISTRATION_MODE : 'open';

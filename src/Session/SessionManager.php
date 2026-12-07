@@ -219,6 +219,8 @@ class SessionManager
         self::regenerate();
 
         $_SESSION['userid']             = $user['id'] ?? null;
+        // Konto hinter dem Charakter (App\Auth\Characters).
+        $_SESSION['account_id']         = isset($user['account_id']) ? (int) $user['account_id'] : null;
         $_SESSION['cirs_username']      = $user['username'] ?? '';
         $_SESSION['aktenid']            = $user['aktenid'] ?? null;
         $_SESSION['role']               = $user['role'] ?? null;
@@ -241,8 +243,14 @@ class SessionManager
      */
     public static function loginAccount(array $user): void
     {
+        unset($_SESSION[\App\Auth\Characters::PENDING]);
         self::loginUser($user);
         self::setPermissions(\App\Auth\Permissions::retrieveFromDatabase((int) $user['id']));
+        if (isset($user['account_id'])) {
+            // Kopfleiste und efOS zeigen den Wechsel nur bei mehreren Charakteren.
+            $_SESSION['characters'] = \App\Auth\Characters::count((int) $user['account_id']);
+            \App\Auth\Characters::remember((int) $user['account_id'], (int) $user['id']);
+        }
     }
 
     /**
@@ -335,7 +343,7 @@ class SessionManager
     {
         unset($_SESSION['fabrica_login'], $_SESSION['fabrica_pending']);
         $keys = [
-            'userid', 'cirs_username', 'aktenid', 'role', 'discordtag',
+            'userid', 'account_id', 'characters', 'cirs_username', 'aktenid', 'role', 'discordtag',
             'permissions', 'permissions_loaded',
             'role_id', 'role_name', 'role_color', 'role_priority',
         ];
@@ -390,6 +398,14 @@ class SessionManager
     {
         $id = $_SESSION['userid'] ?? null;
         return $id !== null ? (int) $id : null;
+    }
+
+    /** Konto des angemeldeten Charakters (App\Models\Account). */
+    public static function accountId(): ?int
+    {
+        $id = $_SESSION['account_id'] ?? null;
+
+        return is_numeric($id) ? (int) $id : null;
     }
 
     public static function username(): ?string

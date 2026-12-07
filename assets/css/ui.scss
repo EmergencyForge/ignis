@@ -85,6 +85,7 @@ body[data-ui-skin="core"] {
   @include ef.dashboard('ignis');
   @include ef.shell('ignis');
   @include ef.auth('ignis');
+  @include ef.characters('ignis');
   @include ef.look('ignis');
   @include ef.empty('ignis');
   @include ef.desk('ignis');
