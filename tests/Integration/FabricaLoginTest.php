@@ -167,17 +167,32 @@ final class FabricaLoginTest extends IntegrationTestCase
         }
     }
 
-    public function test_existing_account_can_sign_in_in_every_mode_without_consuming_an_invitation(): void
+    public function test_existing_account_can_sign_in_in_every_mode(): void
+    {
+        $user = $this->account();
+        FabricaIdentity::link($_ENV['FABRICA_URL'], self::SUBJECT, $user->id);
+        foreach (['open', 'code', 'closed'] as $mode) {
+            $resolved = FabricaIdentity::resolve($_ENV['FABRICA_URL'], self::SUBJECT, null, $mode, null);
+            self::assertSame($user->id, $resolved->id);
+            self::assertSame('Local member', $resolved->username);
+        }
+    }
+
+    public function test_invitation_for_an_existing_account_adds_a_character(): void
     {
         $user = $this->account();
         FabricaIdentity::link($_ENV['FABRICA_URL'], self::SUBJECT, $user->id);
         $code = RegistrationCode::query()->create(['code' => 'existing-sync']);
-        foreach (['open', 'code', 'closed'] as $mode) {
-            $resolved = FabricaIdentity::resolve($_ENV['FABRICA_URL'], self::SUBJECT, null, $mode, $code->code);
-            self::assertSame($user->id, $resolved->id);
-            self::assertSame('Local member', $resolved->username);
-            self::assertNull($code->fresh()->used_at);
-        }
+
+        $character = FabricaIdentity::resolve($_ENV['FABRICA_URL'], self::SUBJECT, null, 'closed', $code->code);
+
+        self::assertNotSame($user->id, $character->id);
+        self::assertSame($user->account_id, $character->account_id);
+        self::assertNotNull($code->fresh()->used_at);
+        self::assertTrue(FabricaIdentity::owns($_ENV['FABRICA_URL'], self::SUBJECT, $character->id));
+        self::assertSame(self::SUBJECT, FabricaIdentity::subject($_ENV['FABRICA_URL'], $character->id));
+        // Without an invitation the mapped character signs in again.
+        self::assertSame($user->id, FabricaIdentity::resolve($_ENV['FABRICA_URL'], self::SUBJECT, null, 'open', null)->id);
     }
 
     public function test_disabled_account_is_never_recreated_in_any_mode(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\Account;
 use App\Models\User;
 use EmergencyForge\Http\Request;
 use EmergencyForge\Http\Response;
@@ -120,12 +121,15 @@ final class TabletLoginTest extends FeatureTestCase
         $this->assertSame(0, $this->tokenCount($inactive));
     }
 
-    /** Die Discord-ID ist nicht eindeutig; bei zwei aktiven Konten gibt es keinen Token. */
+    /** Bestand von vor den Konten: zwei getrennte Konten mit einer Discord-ID bekommen keinen Token. */
     #[Test]
     public function eine_discord_id_mit_zwei_aktiven_konten_bekommt_keinen_token(): void
     {
         $first = FixtureFactory::user();
-        $second = FixtureFactory::user(['discord_id' => $first->discord_id]);
+        $second = FixtureFactory::user([
+            'discord_id' => $first->discord_id,
+            'account_id' => Account::query()->create(['username' => 'Altbestand'])->id,
+        ]);
 
         $response = $this->requestToken(['discord_id' => (string) $first->discord_id]);
 

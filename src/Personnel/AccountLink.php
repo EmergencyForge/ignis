@@ -167,6 +167,10 @@ final class AccountLink
      * Discord als automatischer Rückfall: verknüpft, wenn zu dieser
      * Discord-ID genau ein aktives Konto und genau ein Mitarbeiter gehören
      * und beide frei sind. Liefert die ID des verknüpften Kontos.
+     *
+     * Mit mehreren Charakteren teilen sich auch ihre Mitarbeiter die
+     * Discord-ID. Dann zählen nur die noch freien: bleibt auf beiden Seiten
+     * genau einer übrig, gehören sie zusammen.
      */
     public static function autoLinkByDiscord(?string $discordId): ?int
     {
@@ -175,8 +179,13 @@ final class AccountLink
             return null;
         }
 
-        $users = Capsule::table('intra_users')->where('discord_id', $discordId)->where('is_active', 1)->limit(2)->get(['id', 'aktenid']);
-        $people = Capsule::table('intra_mitarbeiter')->where('discordtag', $discordId)->limit(2)->pluck('id');
+        $users = Capsule::table('intra_users')->where('discord_id', $discordId)->where('is_active', 1)->get(['id', 'aktenid']);
+        $people = Capsule::table('intra_mitarbeiter')->where('discordtag', $discordId)->pluck('id');
+        if ($users->count() > 1) {
+            $linked = $users->pluck('aktenid')->filter()->map(static fn ($id): int => (int) $id)->all();
+            $users = $users->whereNull('aktenid')->values();
+            $people = $people->reject(static fn ($id): bool => in_array((int) $id, $linked, true))->values();
+        }
         if ($users->count() !== 1 || $people->count() !== 1 || $users[0]->aktenid !== null) {
             return null;
         }

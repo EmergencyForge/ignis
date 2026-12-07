@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Models\Account;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\RegistrationCode;
@@ -22,10 +23,26 @@ final class FabricaIdentity
         return $id === null ? null : User::query()->where('is_active', 1)->whereKey((int) $id)->first();
     }
 
+    /** Die Identität hängt an einem Charakter des Kontos; jeder Charakter dieses Kontos findet sie. */
     public static function subject(string $issuer, int $userId): ?string
     {
-        $subject = Capsule::table(self::TABLE)->where('issuer', $issuer)->where('user_id', $userId)->value('subject');
+        $subject = Capsule::table(self::TABLE . ' as f')
+            ->join('intra_users as mapped', 'mapped.id', '=', 'f.user_id')
+            ->join('intra_users as wanted', 'wanted.account_id', '=', 'mapped.account_id')
+            ->where('f.issuer', $issuer)->where('wanted.id', $userId)
+            ->value('f.subject');
         return is_string($subject) ? $subject : null;
+    }
+
+    /** Gehört der aktive Charakter zum Konto hinter dieser Identität? */
+    public static function owns(string $issuer, string $subject, int $userId): bool
+    {
+        $id = Capsule::table(self::TABLE)->where('issuer', $issuer)->where('subject', $subject)->value('user_id');
+        if ($id === null) return false;
+        $accountId = User::query()->whereKey((int) $id)->value('account_id');
+        return User::query()->whereKey($userId)->where('is_active', 1)
+            ->where(fn ($query) => $query->whereKey((int) $id)->when($accountId !== null, fn ($q) => $q->orWhere('account_id', $accountId)))
+            ->exists();
     }
 
     /**
@@ -36,10 +53,15 @@ final class FabricaIdentity
      */
     public static function rememberDiscordId(User $user, ?string $discordId): void
     {
-        if ($discordId === null || $discordId === $user->discord_id) return;
-        if (User::query()->where('discord_id', $discordId)->where('is_active', 1)->whereKeyNot($user->id)->exists()) return;
+        if ($discordId === null || $discordId === $user->discord_id || $user->account_id === null) return;
+        if (Account::query()->where('discord_id', $discordId)->whereKeyNot($user->account_id)->exists()) return;
+        if (User::query()->where('discord_id', $discordId)->where('is_active', 1)->where('account_id', '<>', $user->account_id)->exists()) return;
+        // Every character of the account shares the login, so all of them get the ID.
+        Capsule::connection()->transaction(static function () use ($user, $discordId): void {
+            Account::query()->whereKey($user->account_id)->update(['discord_id' => $discordId]);
+            User::query()->where('account_id', $user->account_id)->update(['discord_id' => $discordId]);
+        });
         $user->discord_id = $discordId;
-        $user->save();
     }
 
     /** Register a confirmed Fabrica identity under the product's local admission rules. */
@@ -49,7 +71,23 @@ final class FabricaIdentity
         try {
             return Capsule::connection()->transaction(function () use ($issuer, $subject, $username, $mode, $code): User {
                 $existing = self::existingAccount($issuer, $subject);
-                if ($existing !== null) return $existing;
+                if ($existing !== null) {
+                    // An invitation for a known account becomes another character of it.
+                    $invitation = $code !== null && $code !== '' ? RegistrationCode::reserve($code) : null;
+                    if ($invitation === null) return $existing;
+                    $role = Role::query()->where('default', 1)->first();
+                    if ($role === null) throw new DomainException('Es ist keine Standardrolle eingerichtet. Bitte wende dich an die Instanzverwaltung.');
+                    $character = User::query()->create([
+                        'account_id' => $existing->account_id,
+                        'discord_id' => $existing->discord_id,
+                        'username' => $existing->username,
+                        'fullname' => null,
+                        'role' => $role->id,
+                        'full_admin' => false,
+                    ]);
+                    $invitation->redeemFor($character);
+                    return $character;
+                }
 
                 if (!in_array($mode, ['open', 'code'], true)) {
                     throw new DomainException('Registrierung ist derzeit geschlossen. Bitte wende dich an die Instanzverwaltung.');
@@ -89,7 +127,23 @@ final class FabricaIdentity
             // A parallel callback may have committed the same identity first.
             if (($e->errorInfo[1] ?? null) === 1062) {
                 $existing = self::existingAccount($issuer, $subject);
-                if ($existing !== null) return $existing;
+                if ($existing !== null) {
+                    // An invitation for a known account becomes another character of it.
+                    $invitation = $code !== null && $code !== '' ? RegistrationCode::reserve($code) : null;
+                    if ($invitation === null) return $existing;
+                    $role = Role::query()->where('default', 1)->first();
+                    if ($role === null) throw new DomainException('Es ist keine Standardrolle eingerichtet. Bitte wende dich an die Instanzverwaltung.');
+                    $character = User::query()->create([
+                        'account_id' => $existing->account_id,
+                        'discord_id' => $existing->discord_id,
+                        'username' => $existing->username,
+                        'fullname' => null,
+                        'role' => $role->id,
+                        'full_admin' => false,
+                    ]);
+                    $invitation->redeemFor($character);
+                    return $character;
+                }
             }
             throw $e;
         }
@@ -99,8 +153,12 @@ final class FabricaIdentity
     {
         $id = Capsule::table(self::TABLE)->where('issuer', $issuer)->where('subject', $subject)->value('user_id');
         if ($id === null) return null;
-        $user = User::query()->where('is_active', 1)->whereKey((int) $id)->first();
-        if ($user === null) throw new DomainException('Dieses Benutzerkonto wurde deaktiviert. Bitte wende dich an die Instanzverwaltung.');
+        $user = User::query()->whereKey((int) $id)->first();
+        if ($user !== null && !$user->is_active && $user->account_id !== null) {
+            // The mapped character is gone, another one of the account still signs in.
+            $user = User::query()->where('account_id', $user->account_id)->where('is_active', 1)->orderBy('id')->first();
+        }
+        if ($user === null || !$user->is_active) throw new DomainException('Dieses Benutzerkonto wurde deaktiviert. Bitte wende dich an die Instanzverwaltung.');
         return $user;
     }
 

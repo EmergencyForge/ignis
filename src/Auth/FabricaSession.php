@@ -22,7 +22,7 @@ final class FabricaSession
             $login = $_SESSION['fabrica_login'] ?? null;
             $checkIdentity = !is_array($login) || !is_int($login['checked'] ?? null) || $login['checked'] <= time() - 60;
             if (is_array($login) && $client->allows($login, $id)
-                && (!$checkIdentity || FabricaIdentity::user($client->origin, $login['subject'])?->id === $id)) {
+                && (!$checkIdentity || FabricaIdentity::owns($client->origin, $login['subject'], $id))) {
                 $_SESSION['fabrica_login'] = $login;
                 return;
             }

@@ -5,10 +5,8 @@ use App\Models\RegistrationCode;
 use App\Session\SessionManager;
 use EmergencyForge\Http\Response;
 
-// Bereits eingeloggte Benutzer zum Dashboard weiterleiten
-if (SessionManager::isLoggedIn() && SessionManager::has('permissions')) {
-    return Response::redirect(BASE_PATH . 'index');
-}
+// Auch angemeldet geht es weiter: die Einladung legt dann in deinem Konto
+// einen weiteren Charakter an (auth/callback.php, FabricaIdentity::resolve).
 
 if (defined('REGISTRATION_MODE') && REGISTRATION_MODE === 'closed') {
     SessionManager::clearRegistrationCode();
