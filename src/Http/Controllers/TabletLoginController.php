@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Auth\Characters;
 use App\Auth\FabricaClient;
 use App\Auth\FabricaIdentity;
 use App\Config\ConfigManager;
 use App\Helpers\ProtocolDetection;
 use App\Http\ErrorPage;
+use App\Models\Account;
 use App\Models\User;
 use App\Session\SessionManager;
 use App\Utils\AuditLogger;
@@ -55,12 +57,19 @@ final class TabletLoginController
             return Response::json(['success' => false, 'error' => 'invalid_discord_id'], 422);
         }
 
-        // Nur bestehende, aktive Konten; hier entsteht nie ein neues. Die
-        // Discord-ID ist in intra_users nicht eindeutig: teilen sich zwei
-        // aktive Konten eine, bekommt keines einen Token. Hat kein Konto
+        // Nur bestehende, aktive Konten; hier entsteht nie ein neues. Mit
+        // mehreren Charakteren meldet der Token den zuletzt gewählten an,
+        // das Tablet fragt danach, mit wem gearbeitet wird. Hat kein Konto
         // die Discord-ID (zentrale Anmeldung), zählt der Mitarbeiter mit
         // diesem discordtag und sein verknüpftes Konto (ADR-0002, Punkt 8).
-        $userIds = User::query()->where('discord_id', $discordId)->where('is_active', 1)->limit(2)->pluck('id')->all();
+        $account = Account::query()->where('discord_id', $discordId)->first();
+        $preferred = $account === null ? null : Characters::preferred($account);
+        // Teilen sich Benutzer aus getrennten Konten die Discord-ID (Bestand
+        // von vor den Konten), bekommt keiner einen Token.
+        $others = User::query()->where('discord_id', $discordId)->where('is_active', 1)
+            ->when($account !== null, fn ($query) => $query->where('account_id', '<>', $account->id))
+            ->limit(2)->pluck('id')->all();
+        $userIds = $preferred !== null ? [(int) $preferred->id, ...$others] : $others;
         if ($userIds === []) {
             $people = Capsule::table('intra_mitarbeiter')->where('discordtag', $discordId)->limit(2)->pluck('id')->all();
             if (count($people) > 1) {
@@ -134,7 +143,8 @@ final class TabletLoginController
         SessionManager::loginAccount($user->toArray());
         (new AuditLogger())->log((int) $user->id, 'Anmeldung über ef_bridge', null, 'System', 0, ['user_id' => (int) $user->id]);
 
-        return self::private(Response::redirect(BASE_PATH . 'index'));
+        // Mit mehreren Charakteren fragt das Tablet, wer es gerade nimmt.
+        return self::private(Response::redirect(BASE_PATH . (Characters::currentHasSeveral() ? 'characters' : 'index')));
     }
 
     /** Markiert den Token atomar als benutzt; nur wer die Zeile bekommt, meldet an. */

@@ -90,6 +90,10 @@ $router->get('/auth/fabrica', [\App\Http\Controllers\FabricaAuthController::clas
 $router->get('/auth/fabrica/callback', [\App\Http\Controllers\FabricaAuthController::class, 'callback']);
 $router->get('/auth/callback', $rootScript('auth/callback.php'));
 $router->get('/auth/tablet', [\App\Http\Controllers\TabletLoginController::class, 'login']);
+// Charakterwahl: ohne AuthMiddleware, weil ein Konto mit mehreren
+// Charakteren nach der Anmeldung hier erst einen wählt (App\Auth\Characters).
+$router->get('/characters', [\App\Http\Controllers\CharacterController::class, 'index']);
+$router->post('/characters', [\App\Http\Controllers\CharacterController::class, 'select']);
 
 // ----------------------------------------------------------------------------
 //  Benutzer-Modul: UserController + RoleController rufen intern

@@ -41,12 +41,7 @@ final class ProfileController extends Controller
             return Response::redirect($back);
         }
 
-        $userId = SessionManager::userId();
-        $user   = $userId !== null ? User::query()->find($userId) : null;
-        if ($user !== null) {
-            $user->theme = $theme;
-            $user->save();
-        }
+        self::ownCharacters()?->update(['theme' => $theme]);
         SessionManager::set('theme', $theme);
         Theme::flagTransition();
 
@@ -73,10 +68,7 @@ final class ProfileController extends Controller
             return Response::redirect($back);
         }
 
-        $userId = SessionManager::userId();
-        if ($userId !== null) {
-            User::query()->whereKey($userId)->update(['locale' => $locale]);
-        }
+        self::ownCharacters()?->update(['locale' => $locale]);
         SessionManager::set('locale', $locale);
 
         return Response::redirect($back);
@@ -154,5 +146,24 @@ final class ProfileController extends Controller
         $query = (string) parse_url($referer, PHP_URL_QUERY);
 
         return $path . ($query !== '' ? '?' . $query : '');
+    }
+
+    /**
+     * Darstellung und Sprache gelten fürs Konto: alle Charaktere bekommen sie,
+     * damit ein Wechsel nichts umstellt.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder<User>|null
+     */
+    private static function ownCharacters(): ?\Illuminate\Database\Eloquent\Builder
+    {
+        $userId = SessionManager::userId();
+        if ($userId === null) {
+            return null;
+        }
+        $accountId = SessionManager::accountId();
+
+        return $accountId !== null
+            ? User::query()->where('account_id', $accountId)
+            : User::query()->whereKey($userId);
     }
 }

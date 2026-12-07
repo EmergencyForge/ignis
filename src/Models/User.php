@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Eloquent-Model für `intra_users`: System-Benutzer mit Discord-Login.
  *
  * @property int         $id
+ * @property int|null    $account_id Konto, zu dem dieser Charakter gehört (App\Models\Account)
  * @property string      $username
  * @property string|null $fullname
  * @property \DateTime   $created_at
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array<string, mixed>|null $theme_config
  * @property string      $theme  dark|light|system, siehe ProfileController::theme()
  * @property string|null $locale BCP-47-Tag, null für APP_LOCALE, siehe ProfileController::locale()
+ * @property-read Account|null $account
  * @property-read Role|null $userRole
  * @property-read Personnel|null $mitarbeiter
  *
@@ -37,6 +39,7 @@ class User extends Model
     /** @var array<string, string> */
     protected $casts = [
         'id'             => 'integer',
+        'account_id'     => 'integer',
         'aktenid'        => 'integer',
         'role'           => 'integer',
         'full_admin'     => 'boolean',
@@ -53,6 +56,27 @@ class User extends Model
     protected $hidden = [
         'theme_config',
     ];
+
+    /**
+     * Jeder Benutzer ist ein Charakter eines Kontos. Ohne Angabe kommt er in
+     * das Konto seiner Discord-ID, sonst in ein neues: wer einen Benutzer mit
+     * einer bekannten Discord-ID anlegt, gibt diesem Konto einen weiteren
+     * Charakter.
+     */
+    protected static function booted(): void
+    {
+        static::creating(static function (User $user): void {
+            if ($user->account_id === null) {
+                $user->account_id = Account::forDiscord($user->discord_id, (string) $user->username)->id;
+            }
+        });
+    }
+
+    /** @return BelongsTo<Account, $this> */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'account_id', 'id');
+    }
 
     /**
      * Beziehung: User → Role.

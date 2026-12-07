@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Auth\Characters;
 use App\Auth\FabricaClient;
 use App\Auth\FabricaIdentity;
 use App\Session\SessionManager;
@@ -41,6 +42,12 @@ final class FabricaAuthController
             );
             SessionManager::clearRegistrationCode();
             FabricaIdentity::rememberDiscordId($user, $login['discordId']);
+            $account = $user->account;
+            if (!$user->wasRecentlyCreated && $account !== null && Characters::hasSeveral((int) $account->id)) {
+                // Mehrere Charaktere: die Sync-Anmeldung wartet, bis einer gewählt ist.
+                Characters::await($account, $login);
+                return $this->privateResponse(Response::redirect((defined('BASE_PATH') ? (string) BASE_PATH : '/') . 'characters'));
+            }
             $_SESSION['fabrica_login'] = $login + ['localUserId' => (int) $user->id];
             SessionManager::loginAccount($user->toArray());
             return $this->privateResponse(Response::redirect(SessionManager::pullRedirectUrl() ?? (defined('BASE_PATH') ? (string) BASE_PATH : '/')));

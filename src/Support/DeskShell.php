@@ -7,6 +7,7 @@ namespace App\Support;
 use App\Helpers\Navigation;
 use App\Helpers\Theme;
 use App\Localization\Locale;
+use App\Auth\Characters;
 use App\Session\SessionManager;
 use EmergencyForge\Ui\Desk;
 use EmergencyForge\Ui\Ui;
@@ -165,6 +166,8 @@ final class DeskShell
             'menu' => [
                 'settings' => self::hasSettings($sidebar) ? $base . 'settings/index' : null,
                 'logout' => $base . 'logout',
+                // Charakter wechseln, nur mit mehreren Charakteren im Konto.
+                'characters' => Characters::currentHasSeveral() ? $base . 'characters' : null,
                 'inbox' => $base . 'inbox',
                 'inboxCount' => (int) (NavigationCounters::for('inbox') ?? 0),
                 'notificationsUrl' => $base . 'inbox/notifications',

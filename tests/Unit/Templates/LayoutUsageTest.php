@@ -33,6 +33,7 @@ final class LayoutUsageTest extends TestCase
      * öffentliche Prüfseite für Urkunden, die ohne Anmeldung im Login-Layout steht.
      */
     private const OWN_SHELL = [
+        'templates/auth/characters.php',
         'templates/errors/_shell.php',
         'templates/personnel/document-view.php',
         'templates/verify.php',
