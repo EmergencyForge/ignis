@@ -940,7 +940,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/cron-scheduler",
-                "reference": "ea183872b6ab17320e628b2170eb2d8644392282"
+                "reference": "471d4f245e9b36eaa35f3ab0b34ee78fbebf6484"
             },
             "require": {
                 "dragonmantank/cron-expression": "^3.6",
@@ -980,7 +980,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/editor/php",
-                "reference": "c82c72f01e9f7fcc44cb93c7079f284bc631021b"
+                "reference": "496896fac088d66bab1d63fc5a96f1f76c6783de"
             },
             "require": {
                 "php": ">=8.3",
@@ -1019,7 +1019,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/fuzzy-search",
-                "reference": "b3fa193136c2103719a5a5385296fdaa169bb0ca"
+                "reference": "8a8dbfea1e5d56f7f9f4f7ec9ff6dfec50663eff"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -1054,7 +1054,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/health-check",
-                "reference": "5170a815a8b353180ed506833cf64f0ad8e18b0f"
+                "reference": "e644eee02df0842d6264e32326c4a232d71a50cc"
             },
             "require": {
                 "php": ">=8.3"
@@ -1088,7 +1088,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/http-kernel",
-                "reference": "ebc473b0df1c2ba0eedbc2ddd846f6142700bb06"
+                "reference": "d915ca1b5b5d1c549922a22a7c0aa2136df93ad2"
             },
             "require": {
                 "nikic/fast-route": "^1.3",
@@ -1124,7 +1124,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/i18n/php",
-                "reference": "389b20f3f07d5a2d792c48c2ed3e70842c8d384c"
+                "reference": "9fd4755ced8bd3ab5ac0fa234fef0efb99c67466"
             },
             "require": {
                 "php": ">=8.3"
@@ -1164,7 +1164,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/list-query",
-                "reference": "583c9ab625fef26fe77f90046bf4d657bb340565"
+                "reference": "32178031a4d6ea4adddc817afe8e8cb0abc655d1"
             },
             "require": {
                 "php": ">=8.3"
@@ -1198,7 +1198,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/mail",
-                "reference": "c485793c4f53d6870ab91b40b06faaa443508c8e"
+                "reference": "2f1a8a44da3fa82dc98afb5e7cb1c4f18ccadcd1"
             },
             "require": {
                 "emergencyforge/fuzzy-search": "^0.1",
@@ -1233,7 +1233,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/plugin-system",
-                "reference": "6d9faa5817e800f4c5c6410c682ab386f828b473"
+                "reference": "aa25584fac0f5fd4682359c4c5230208e285fc2b"
             },
             "require": {
                 "ext-tokenizer": "*",
@@ -1268,7 +1268,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/theme",
-                "reference": "96f7dcdab504995b0f2bd5a766c31d07cc1341b4"
+                "reference": "a39fd5a71097189b2f903e1832f43dac82dbc116"
             },
             "require": {
                 "php": ">=8.3",
@@ -1303,7 +1303,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/training",
-                "reference": "0c7de96788fa6a7f7cc280e76e7765a4a64b86a4"
+                "reference": "cd4d75d6301d403a886c5d0752618916c75e19bb"
             },
             "require": {
                 "emergencyforge/fuzzy-search": "^0.1",
@@ -1343,7 +1343,7 @@
             "dist": {
                 "type": "path",
                 "url": "../WebPackages/packages/ui/php",
-                "reference": "f1a5985d2c58b236b563a06ce0e64754d12bc5b4"
+                "reference": "89be15596867490215c9a95767c3b665fab13eeb"
             },
             "require": {
                 "php": ">=8.3"
@@ -3361,23 +3361,23 @@
         },
         {
             "name": "nikic/fast-route",
-            "version": "1.3.1",
+            "version": "1.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/FastRoute.git",
-                "reference": "7476684f39bb9124b3be69ed3d84b66723920298"
+                "reference": "e3febd71f3b51ff318f696a37d96e82ce6eaa8de"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/FastRoute/zipball/7476684f39bb9124b3be69ed3d84b66723920298",
-                "reference": "7476684f39bb9124b3be69ed3d84b66723920298",
+                "url": "https://api.github.com/repos/nikic/FastRoute/zipball/e3febd71f3b51ff318f696a37d96e82ce6eaa8de",
+                "reference": "e3febd71f3b51ff318f696a37d96e82ce6eaa8de",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.4.0"
+                "php": ">=7.3"
             },
             "require-dev": {
-                "phpunit/phpunit": "^4.8.35|~5.7"
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -3405,9 +3405,9 @@
             ],
             "support": {
                 "issues": "https://github.com/nikic/FastRoute/issues",
-                "source": "https://github.com/nikic/FastRoute/tree/1.3.1"
+                "source": "https://github.com/nikic/FastRoute/tree/1.4.0"
             },
-            "time": "2026-07-09T19:38:47+00:00"
+            "time": "2026-12-03T21:49:35+00:00"
         },
         {
             "name": "nunomaduro/termwind",
@@ -8499,5 +8499,5 @@
     "platform-overrides": {
         "php": "8.3.0"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
