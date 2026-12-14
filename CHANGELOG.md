@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026.1.26
+
+### Anmeldung und Konto
+- Ein Login-Konto kann mehrere Charaktere haben, jeder mit eigener Rolle, Personalakte, eigenem Postfach und eigenen Rechten. Wer zwei Rollen auf dem Server spielt, braucht dafür kein zweites Discord-Konto mehr
+- Mit mehr als einem aktiven Charakter fragt ignis nach der Anmeldung über Discord oder Sync, mit welchem es weitergeht. Gewechselt wird später im Benutzermenü, in efOS oder unter `/characters`. Das Tablet meldet den zuletzt gewählten Charakter an und fragt dann, wer es übernimmt
+- Beim Update bekommt jeder bestehende Benutzer ein eigenes Konto, zusammengelegt wird nichts. Teilen sich schon mehrere Benutzer eine Discord-ID, trägt nur das Konto des ältesten sie, der Discord-Login landet also beim selben Benutzer wie vorher. Ein neu angelegter Benutzer mit bekannter Discord-ID und eine Einladung, die ein vorhandenes Konto einlöst, werden zu einem weiteren Charakter dieses Kontos
+- Design und Sprache gelten für alle Charaktere eines Kontos
+
+### efOS
+- Die App-Symbole auf dem Schreibtisch sind Glaskacheln mit weichen Wellen
+
+### Sicherheit
+- carbon steht auf 3.15.2, guzzle auf 8.7.0 und html5 auf 2.13.0. Die Versionen davor hatten bekannte Lücken: lange Zeitspannen und Formatangaben konnten bei carbon die CPU auslasten, guzzle gab Proxy-Zugangsdaten an das Ziel weiter und las Antwort-Header falsch, und html5 (für die PDFs über dompdf) machte aus harmlosen Attributen mit Seitenvorschub gefährliche
+- Außerdem neuer: monolog 3.13.0, oauth2-client 2.10.0, cron-expression 3.6.1 und phpdotenv 5.8.1
+
+### Behoben
+- In der Fahrzeugverwaltung ließ sich ein vorhandenes Fahrzeug nicht speichern. Nach „Speichern“ passierte nichts, ohne Fehlermeldung, und das Formular ging nur über Abbrechen zu. Dasselbe traf jedes Formular im Drawer, das ein Feld `id` mitschickt
+- Im eNOTF-Monitor galt der Code eines neuen Berichts sofort als abgelaufen, wenn PHP und Datenbank in verschiedenen Zeitzonen laufen (etwa PHP in Europe/Berlin, die Datenbank in UTC). Die Gültigkeit wird jetzt mit der Uhr der Datenbank geprüft
+
+Dazu gehören ui 1.17.1 und editor 0.15.2.
+
 ## 2026.1.25
 
 Fasst die Beta 2026.1.25 und die Fehlerbehebungen danach für alle zusammen, die bei 2026.1.24 stehen.
